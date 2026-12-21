@@ -20,7 +20,9 @@ if (development) {
     if (['notas', 'firebase', 'contact.js'].includes(item) || item.startsWith('.')) continue;
     await fs.cp(path.join(base, item), path.join(out, item), {recursive: true});
   }
-  await fs.copyFile(path.join(base, 'notas/style.css'), path.join(out, 'notas/style.css'));
+  for (const asset of ['style.css', 'blue-hour.webp']) {
+    await fs.copyFile(path.join(base, 'notas', asset), path.join(out, 'notas', asset));
+  }
 }
 
 const fingerprint = source => createHash('sha256').update(source).digest('hex').slice(0, 12);

@@ -18,7 +18,7 @@ let revenueInvoiceDraft=null;
 let releaseRevenue=()=>{};
 let user=null,state=null,busy=false,draftKey=requestKey(),lastActivity=Date.now(),lastHeartbeat=0,authenticatedAt=0;
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const paths={overview:'<rect x="3" y="3" width="8" height="18" rx="2"/><rect x="15" y="3" width="6" height="7" rx="1"/><rect x="15" y="14" width="6" height="7" rx="1"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',chart:'<path d="M3 3v18h18M7 16l4-5 4 2 5-8"/>',plus:'<path d="M12 5v14M5 12h14"/>',file:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',people:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M21 20v-2a6 6 0 0 0-3-5"/>',settings:'<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4"/>',logout:'<path d="M9 5H4v14h5M10 12h10m-4-4 4 4-4 4"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>'};
+const paths={menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',overview:'<rect x="3" y="3" width="8" height="18" rx="2"/><rect x="15" y="3" width="6" height="7" rx="1"/><rect x="15" y="14" width="6" height="7" rx="1"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',chart:'<path d="M3 3v18h18M7 16l4-5 4 2 5-8"/>',plus:'<path d="M12 5v14M5 12h14"/>',file:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',people:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M21 20v-2a6 6 0 0 0-3-5"/>',settings:'<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4"/>',logout:'<path d="M9 5H4v14h5M10 12h10m-4-4 4 4-4 4"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>'};
 const icon=name=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]||paths.file}</svg>`;
 const brand=`<a class="brand" href="/"><img src="/assets/jimdesigns-logo.svg" width="32" height="32" alt=""><span>JimDesigns</span></a>`;
 const partyLines=person=>['name','company','address','city'].filter(key=>person?.[key]).map(key=>`<span>${escape(person[key])}</span>`).join('');
@@ -47,11 +47,47 @@ function overviewPage(){
   const units=open.reduce((sum,item)=>sum+item.hour_units,0);
   const amount=open.reduce((sum,item)=>sum+item.amount_cents,0);
   const invoices=state.invoices.slice(0,5);
-  const rows=invoices.map(item=>`<a class="ledger-row" href="?view=${item.number}"><span class="ledger-no">${numberLabel(item.number)}</span><span><strong>${escape(item.customer.name)}</strong><small>${escape(item.description)}</small></span><time datetime="${item.date}">${escape(dateLabel(item.date))}</time><b>${money(item.amount_cents)}</b></a>`).join('');
-  return `<div class="overview-lead"><section class="open-work"><h2>Te factureren uren</h2><div class="open-amount">${money(amount)}</div><p>${hoursLabel(units)} verdeeld over ${open.length} ${open.length===1?'werkblok':'werkblokken'}</p><a href="?page=uren">Bekijk uren <span aria-hidden="true">↗</span></a></section>
-    <section class="quick-work"><h2>Aan de slag</h2><a href="?page=uren">${icon('clock')} Uren registreren <span>→</span></a><a href="?page=new">${icon('plus')} Nieuwe nota <span>→</span></a><a href="?page=customers">${icon('people')} Klanten beheren <span>→</span></a></section></div>
-    <section class="recent-ledger"><div class="ledger-heading"><h2>Recente nota’s</h2><a class="inline-link" href="?page=history">Alle nota’s</a></div>${rows||'<p>Hier verschijnen je opgeslagen nota’s.</p>'}</section>`;
+  const rows=invoices.map(item=>`
+    <a class="ledger-row" href="?view=${item.number}">
+      <span class="ledger-no">${numberLabel(item.number)}</span>
+      <span><strong>${escape(item.customer.name)}</strong><small>${escape(item.description)}</small></span>
+      <time datetime="${item.date}">${escape(dateLabel(item.date))}</time>
+      <b>${money(item.amount_cents)}</b>
+    </a>`).join('');
+  const people=new Map(state.customers.map(c=>[c.id,c.name]));
+  const blocks=open.slice(0,3).map(entry=>`
+    <a class="open-entry" href="?page=new&amp;work=${encodeURIComponent(entry.id)}" title="Maak een nota">
+      <span><strong>${escape(people.get(entry.customer_id)||entry.description)}</strong><small>${dateLabel(entry.date)}</small></span>
+      <b>${hoursLabel(entry.hour_units)}</b>
+    </a>`).join('');
+  return `<div class="overview-ledgers">
+    <section class="recent-ledger">
+      <div class="ledger-heading"><h2>Recente nota’s</h2><a class="inline-link" href="?page=history">Alle nota’s</a></div>
+      ${rows||'<p class="empty-state">Je hebt nog geen nota’s opgeslagen. <a class="inline-link" href="?page=new">Maak je eerste nota</a></p>'}
+    </section>
+    <section class="open-work">
+      <div class="ledger-heading"><h2>Te factureren</h2><a class="inline-link" href="?page=uren">Alle uren</a></div>
+      <div class="open-amount">${money(amount)}</div>
+      <p>${open.length?hoursLabel(units)+' in '+open.length+(open.length===1?' werkblok':' werkblokken'):'Je hebt geen openstaande uren.'}</p>
+      ${blocks}
+    </section>
+  </div>`;
 }
+
+function overviewHeading(){
+  const hour=Number(new Intl.DateTimeFormat('nl-NL',{timeZone:'Europe/Amsterdam',hour:'2-digit',hourCycle:'h23'}).format(new Date()));
+  const greeting=hour<6?'Goedenacht':hour<12?'Goedemorgen':hour<18?'Goedemiddag':'Goedenavond';
+  const first=(state.seller.name||'').trim().split(/\s+/)[0];
+  const name=first && !first.includes('@') && first.length<=24 ? ', '+escape(first) : '';
+  return `<header class="workspace-heading panorama">
+    <div><h1 tabindex="-1">${greeting}${name}.</h1><p>${escape(dateLabel(today()))}</p></div>
+    <div class="actions">
+      <a class="primary" href="?page=new">${icon('plus')} Nieuwe nota</a>
+      <a class="secondary" href="?page=uren">${icon('clock')} Uren registreren</a>
+    </div>
+  </header>`;
+}
+
 function hoursPage(){
   if (!state.customers.length) return '<a class="primary" href="?page=customers">Voeg eerst een klant toe</a>';
   const {rate,entries}=state.hours;
@@ -85,7 +121,7 @@ function newInvoice(){
   const amount=work?(work.amount_cents/100).toFixed(2).replace('.',','):source?(source.amountCents/100).toFixed(2).replace('.',','):'';
   const sourceNote=source?`<section class="revenue-invoice-source" aria-label="Nota vanuit e-mailomzet"><h2>Vanuit jouw cut</h2><p>${escape((source.basisPoints/100).toLocaleString('nl-NL'))}% van ${escape(money(source.baseCents))} = ${escape(money(source.cutCents))}.${source.minimumApplied?' Voor deze nota geldt de minimumvergoeding van €250.':''}</p><p>Kies de juiste klant en datum. Het bedrag komt uit je omzetselectie.</p></section>`:fromRevenue?'<p class="notice error">Dit cut-voorbeeld is niet meer beschikbaar. Ga terug naar E-mailomzet en zet je nota opnieuw klaar.</p>':'';
   const discountFields=source?'<input type="hidden" name="discount_percent" value="0">':`<div class="field"><label for="discount">Korting <span>(optioneel)</span></label><div class="percent-field"><input id="discount" name="discount_percent" inputmode="decimal" value="0" maxlength="8" autocomplete="off" aria-describedby="discount-hint discount-error"><span aria-hidden="true">%</span></div><small id="discount-hint" class="form-note">Van 0 tot 100%. De korting en het eindbedrag staan op de nota.</small><small id="discount-error" class="field-error" aria-live="polite" hidden></small></div>`;
-  return `${sourceNote}<div class="create-layout"><form data-form="invoice" id="invoice-form">${work?`<input type="hidden" name="work_id" value="${escape(work.id)}">`:(source?'':'<a class="inline-link" href="?page=uren">Nota maken op basis van gewerkte uren</a>')}<div class="form-section"><h2>Voor wie is de nota?</h2><div class="field"><label for="customer">Klant</label><select id="customer" name="customer_id" required>${source?'<option value="" selected>Kies een klant</option>':''}${(work?[customer]:state.customers).map(c=>`<option value="${c.id}">${escape(c.name)}</option>`).join('')}</select><div class="customer-summary" id="customer-summary">${partyLines(customer)}</div><a class="inline-link" href="?page=customers">Klant toevoegen of aanpassen</a></div></div><div class="form-section"><h2>Wat komt er op de nota?</h2><div class="field"><label for="amount">${source?'Bedrag vanuit je cut':'Bedrag vóór korting'}</label><div class="amount-field"><span>€</span><input id="amount" name="amount" inputmode="decimal" required placeholder="300,00" value="${amount}" ${work?'readonly':''} ${source?'readonly aria-describedby="revenue-amount-hint"':''} maxlength="20" autocomplete="off"></div>${source?'<small id="revenue-amount-hint">Je cut met een minimum van €250. Pas je omzetselectie aan om dit bedrag opnieuw te berekenen.</small>':''}</div>${discountFields}<div class="field"><label for="description">Omschrijving</label><input id="description" name="description" value="${escape(description)}" maxlength="180" required></div><div class="field"><label for="date">Datum</label><input id="date" name="date" type="date" value="${date}" min="${state.sequence.latest_date}" max="2100-12-31" required></div></div><button class="primary full" type="submit">Nota opslaan ${icon('plus')}</button><p class="form-note">Nummer ${numberLabel(state.sequence.next_number)} wordt pas definitief na het opslaan. Controleer rechts het voorbeeld.</p></form><div class="preview-region" id="draft-preview">${paper({number:state.sequence.next_number,customer,seller:state.seller,description,amount_cents:work?.amount_cents||source?.amountCents||0,valid_amount:!!(source||work),date},true)}</div></div>`;
+  return `${sourceNote}<div class="create-layout"><form data-form="invoice" id="invoice-form">${work?`<input type="hidden" name="work_id" value="${escape(work.id)}">`:(source?'':'<a class="inline-link" href="?page=uren">Nota maken op basis van gewerkte uren</a>')}<div class="form-section"><h2>Voor wie is de nota?</h2><div class="field"><label for="customer">Klant</label><select id="customer" name="customer_id" required>${source?'<option value="" selected>Kies een klant</option>':''}${(work?[customer]:state.customers).map(c=>`<option value="${c.id}">${escape(c.name)}</option>`).join('')}</select><div class="customer-summary" id="customer-summary">${partyLines(customer)}</div><a class="inline-link" href="?page=customers">Klant toevoegen of aanpassen</a></div></div><div class="form-section"><h2>Wat komt er op de nota?</h2><div class="field"><label for="amount">${source?'Bedrag vanuit je cut':'Bedrag vóór korting'}</label><div class="amount-field"><span>€</span><input id="amount" name="amount" inputmode="decimal" required placeholder="300,00" value="${amount}" ${work?'readonly':''} ${source?'readonly aria-describedby="revenue-amount-hint"':''} maxlength="20" autocomplete="off"></div>${source?'<small id="revenue-amount-hint">Je cut met een minimum van €250. Pas je omzetselectie aan om dit bedrag opnieuw te berekenen.</small>':''}</div>${discountFields}<div class="field"><label for="description">Omschrijving</label><input id="description" name="description" value="${escape(description)}" maxlength="180" required></div><div class="field"><label for="date">Datum</label><input id="date" name="date" type="date" value="${date}" min="${state.sequence.latest_date}" max="2100-12-31" required></div></div><button class="primary full" type="submit">Nota opslaan ${icon('plus')}</button><p class="form-note">Nummer ${numberLabel(state.sequence.next_number)} wordt pas definitief na het opslaan. Controleer het voorbeeld.</p></form><div class="preview-region" id="draft-preview">${paper({number:state.sequence.next_number,customer,seller:state.seller,description,amount_cents:work?.amount_cents||source?.amountCents||0,valid_amount:!!(source||work),date},true)}</div></div>`;
 }
 function historyPage(){return `<div class="list-toolbar"><p>${state.invoices.length===200?'De 200 meest recente nota’s':state.invoices.length+' opgeslagen nota’s'}</p><a class="primary" href="?page=new">${icon('plus')} Nieuwe nota</a></div>${state.invoices.length?`<div class="invoice-list"><div class="list-head"><span>Nota / klant</span><span>Datum</span><span>Bedrag</span><span>Download</span></div>${state.invoices.map(item=>`<div class="invoice-item"><a class="invoice-identity" href="?view=${item.number}"><span class="document-icon">${icon('file')}</span><span><strong>${numberLabel(item.number)} <span>${escape(item.customer.name)}</span></strong><small>${escape(item.description)}</small></span></a><time datetime="${item.date}">${escape(dateLabel(item.date))}</time><strong class="invoice-amount">${escape(money(item.amount_cents))}</strong><button class="download-link" type="button" data-download="${item.number}" aria-label="Download nota ${numberLabel(item.number)} als PDF">${icon('download')}<span>PDF</span></button></div>`).join('')}</div>`:'<p class="empty-state">Je hebt nog geen nota’s opgeslagen. Begin met een nieuwe nota.</p>'}<p class="archive-note">Bestaande nota’s behouden hun opgeslagen gegevens. Oorspronkelijke PDF’s zijn bewaard.</p>`;}
 function customerPage(edit){const person=state.customers.find(c=>c.id===edit);return `<div class="manage-layout"><div><h2>Opgeslagen klanten</h2><div class="customer-list">${state.customers.map(c=>`<a class="customer-card" href="?page=customers&edit=${c.id}"><strong>${escape(c.name)}</strong><div class="party">${partyLines({...c,name:''})}</div><span class="inline-link">Gegevens aanpassen</span></a>`).join('')}</div></div><form data-form="customer" data-id="${person?.id||''}"><h2>${person?'Klant aanpassen':'Nieuwe klant'}</h2>${partyFields(person)}<button class="primary" type="submit">Klant opslaan</button>${person?'<a class="back-link" href="?page=customers">Nieuwe klant toevoegen</a>':''}<p class="form-note">Bestaande nota’s behouden hun oorspronkelijke gegevens.</p></form></div>`;}
@@ -101,12 +137,48 @@ function render(){
   releaseRevenue(); releaseRevenue=()=>{};
   if(!state||!user)return;const {page,view,edit}=route();const invoice=view?(state.invoices.find(i=>i.number===view)||state.detail?.number===view&&state.detail):null;
   const titles={overview:'Werkoverzicht',uren:'Uren',omzet:'E-mailomzet',new:'Nieuwe nota',history:'Alle nota’s',customers:'Klanten',requests:'Aanvragen',settings:'Instellingen'};
-  const descriptions={overview:'',uren:'Registreer je werk per klant en maak een nota van je uren.',omzet:'Berfume · Inzicht in je campagnes en flows.',new:revenueInvoiceDraft&&new URLSearchParams(location.search).get('from')==='omzet'?'Kies je klant en datum. Controleer je nota.':'Kies je klant. Vul het bedrag in. Klaar.',history:'Je opgeslagen nota’s, altijd terug te vinden.',customers:'Een keer invullen, elke nota weer gebruiken.',requests:'Berichten van je website.',settings:'Voor je nieuwe nota’s en je account.'};
+  const descriptions={overview:'',uren:'Registreer je werk per klant en maak een nota van je uren.',omzet:'Berfume · Inzicht in je campagnes en flows.',new:revenueInvoiceDraft&&new URLSearchParams(location.search).get('from')==='omzet'?'Kies je klant en datum. Controleer je nota.':'Controleer het voorbeeld voordat je de nota opslaat.',history:'Bekijk of download je opgeslagen nota’s.',customers:'Beheer de gegevens op je nota’s.',requests:'Berichten van je website.',settings:'Voor je nieuwe nota’s en je account.'};
   let content=view?(invoice?savedPage(invoice):'<p class="empty-state" data-detail-status>Nota laden…</p>'):({overview:overviewPage,uren:hoursPage,omzet:()=>'<div id="revenue-root"></div>',new:newInvoice,history:historyPage,customers:()=>customerPage(edit),requests:requestsPage,settings:settingsPage}[page])();
   const displayName=state.seller.name || user.email;
   const initials=displayName.trim().split(/\s+/).map(word=>word[0]).slice(0,2).join('').toUpperCase();
   const count=state.requests.filter(r=>r.status==='new').length;
-  app.innerHTML=`<div class="app-shell"><aside class="sidebar">${brand}<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="workspace-nav">Menu ☰</button><nav id="workspace-nav" aria-label="Werkruimte">${[['overview','Overzicht','overview'],['uren','Uren','clock'],['new','Nieuwe nota','plus'],['history','Alle nota’s','file'],['customers','Klanten','people'],['requests','Inbox'+(count?' ('+count+')':''),'mail'],['omzet','E-mailomzet','chart'],['settings','Instellingen','settings']].filter(([key])=>isOwner()||!['requests','omzet'].includes(key)).map(([key,label,symbol])=>`<a href="${key==='overview'?'./':'?page='+key}" ${page===key&&!view||view&&key==='history'?'aria-current="page"':''}>${icon(symbol)}<span>${label}</span></a>`).join('')}</nav><div class="sidebar-bottom">${isOwner()?'<a href="/">Naar je website</a>':''}<div class="account"><span class="avatar">${escape(initials)}</span><span><strong>${escape(displayName)}</strong><small>Privéomgeving</small></span><button type="button" class="icon-button" data-logout aria-label="Uitloggen" title="Uitloggen">${icon('logout')}</button></div></div></aside><main id="workspace" class="workspace ${page==='omzet'?'revenue-workspace':''}"><header class="workspace-heading"><div><h1 tabindex="-1">${invoice?'Nota '+numberLabel(invoice.number):titles[page]}</h1><p>${invoice?'Opgeslagen en klaar om te downloaden.':descriptions[page]}</p></div><span class="workspace-date">${escape(dateLabel(today()))}</span></header><div class="notice" data-status role="status" tabindex="-1" hidden></div>${content}</main></div>`;
+  const pages=[
+    ['overview','Overzicht','overview'],['uren','Uren','clock'],['new','Nieuwe nota','plus'],
+    ['history','Alle nota’s','file'],['customers','Klanten','people'],['requests','Inbox','mail'],
+    ['omzet','E-mailomzet','chart'],['settings','Instellingen','settings']
+  ];
+  const links=pages.filter(([key])=>isOwner()||!['requests','omzet'].includes(key)).map(([key,label,symbol])=>{
+    const current=(view?'history':page)===key;
+    const unread=key==='requests'&&count ? `<span class="unread" aria-label="${count} nieuw">${count}</span>` : '';
+    return `<a href="${key==='overview'?'./':'?page='+key}" ${current?'aria-current="page"':''}>
+      ${icon(symbol)}<span>${label}</span>${unread}
+    </a>`;
+  }).join('');
+  app.innerHTML=`<div class="app-shell">
+    <aside class="sidebar">
+      ${brand}
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="workspace-nav">Menu ${icon('menu')}</button>
+      <nav id="workspace-nav" aria-label="Werkruimte">${links}</nav>
+      <div class="sidebar-bottom">
+        ${isOwner()?'<a href="/">Naar je website</a>':''}
+        <div class="account">
+          <span class="avatar" title="${escape(displayName)}" aria-hidden="true">${escape(initials)}</span>
+          <span><strong>${escape(displayName)}</strong><small>Privéomgeving</small></span>
+          <button type="button" class="icon-button" data-logout aria-label="Uitloggen" title="Uitloggen">${icon('logout')}</button>
+        </div>
+      </div>
+    </aside>
+    <main id="workspace" class="workspace ${page==='omzet'?'revenue-workspace':''}">
+      ${page==='overview'&&!view?overviewHeading():`
+        <header class="workspace-heading">
+          <div><h1 tabindex="-1">${view?'Nota '+numberLabel(view):titles[page]}</h1>
+          ${view?'':`<p>${descriptions[page]}</p>`}</div>
+          <time class="workspace-date" datetime="${today()}">${escape(dateLabel(today()))}</time>
+        </header>`}
+      <div class="notice" data-status role="status" tabindex="-1" hidden></div>
+      ${content}
+    </main>
+  </div>`;
   if(view&&!invoice){
     const version=sessionVersion;
     const status=app.querySelector('[data-detail-status]');
@@ -126,6 +198,38 @@ async function refresh(){
 function download(bytes,type,name){const url=URL.createObjectURL(new Blob([bytes],{type}));const link=document.createElement('a');link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
 const loginForm=document.querySelector('#login-form');
 const switchMode=document.querySelector('#auth-switch');
+const submitAuth=loginForm.querySelector('button[type="submit"]');
+const reveal=document.querySelector('#show-password');
+const remember=document.querySelector('#remember-email');
+const rememberedEmailKey='jimdesigns.login.email';
+function restoreEmail(){
+  try{
+    const saved=localStorage.getItem(rememberedEmailKey);
+    remember.checked=Boolean(saved);
+    loginForm.elements.email.value=saved||'';
+  }catch{remember.closest('label').hidden=true;}
+}
+function storeEmail(email){
+  try{
+    if(remember.checked && email)localStorage.setItem(rememberedEmailKey,email);
+    else localStorage.removeItem(rememberedEmailKey);
+  }catch{remember.closest('label').hidden=true;}
+}
+remember.addEventListener('change',()=>{if(!remember.checked)storeEmail('');});
+function showPassword(show){
+  loginForm.elements.password.type=show?'text':'password';
+  reveal.setAttribute('aria-pressed',String(show));
+}
+reveal.addEventListener('click',()=>showPassword(loginForm.elements.password.type==='password'));
+restoreEmail();
+
+function replaceWorkspacePath(path){
+  const url=new URL(location.href);
+  url.pathname=path;
+  url.searchParams.delete('account');
+  history.replaceState(null,'',url);
+}
+
 let signup=false;
 let sessionVersion=0;
 const currentSession=version=>sessionVersion===version && user && auth.currentUser===user;
@@ -140,16 +244,16 @@ function authMode(register){
   signup=register;
   login.dataset.mode=signup?'register':'login';
   document.title=(signup?'Account aanmaken':'Inloggen')+' · JimDesigns';
-  document.querySelector('.login-intro>div').hidden=signup;
+  showPassword(false);
   document.querySelector('#signup-password-help').hidden=!signup;
   if(signup)loginForm.elements.password.setAttribute('aria-describedby','signup-password-help');
   else loginForm.elements.password.removeAttribute('aria-describedby');
   document.querySelector('#auth-title').textContent=signup?'Account aanmaken':'Inloggen';
-  document.querySelector('#auth-help').textContent=signup?'Na het aanmelden krijg je een e-mail om je account te bevestigen.':'Open je uren en nota’s.';
+  document.querySelector('#auth-help').textContent=signup?'Na het aanmelden krijg je een e-mail om je account te bevestigen.':'Ga verder naar je dashboard.';
   loginForm.elements.password.autocomplete=signup?'new-password':'current-password';
   loginForm.elements.password.minLength=signup?12:1;
   loginForm.elements.password.value='';
-  loginForm.querySelector('button').textContent=signup?'Account aanmaken':'Inloggen';
+  submitAuth.textContent=signup?'Account aanmaken':'Inloggen';
   switchMode.textContent=signup?'Terug naar inloggen':'Maak een account aan';
   document.querySelector('#login-status').hidden=true;
 }
@@ -162,9 +266,11 @@ switchMode.addEventListener('click',()=>{
 loginForm.addEventListener('submit',async event=>{
   event.preventDefault();if(busy)return;
   const values=formData(loginForm),email=values.email.trim().toLowerCase();
-  const button=loginForm.querySelector('button');
+  const button=submitAuth;
   let created=false;
   busy=true;switchMode.disabled=true;button.disabled=true;
+  showPassword(false);
+  button.textContent=signup?'Account aanmaken…':'Inloggen…';
   try{
     if(signup){
       const credential=await createUserWithEmailAndPassword(auth,email,values.password);
@@ -183,7 +289,7 @@ loginForm.addEventListener('submit',async event=>{
     if(auth.currentUser && auth.currentUser.uid!==OWNER && !auth.currentUser.emailVerified)await signOut(auth);
     if(created)setAuthLocation(false,true);
     loginNotice(created?'Je account is aangemaakt. Log opnieuw in om de bevestigingsmail te versturen.':error.code==='auth/email-already-in-use'?'Probeer in te loggen met je bestaande account.':errorMessage(error));
-  }finally{busy=false;button.disabled=false;switchMode.disabled=false;}
+  }finally{busy=false;button.disabled=false;switchMode.disabled=false;button.textContent=signup?'Account aanmaken':'Inloggen';}
 });
 app.addEventListener('submit',async event=>{
   const form=event.target.closest('[data-form]');if(!form)return;event.preventDefault();if(busy||!form.reportValidity())return;
@@ -255,7 +361,7 @@ app.addEventListener('input',event=>{
 });
 app.addEventListener('click',async event=>{
   const button=event.target.closest('button'),link=event.target.closest('a');
-  if(link){const url=new URL(link.href);if(url.origin===location.origin&&url.pathname===location.pathname){event.preventDefault();navigate(url.search);return;}}
+  if(link&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){const url=new URL(link.href);if(url.origin===location.origin&&url.pathname===location.pathname){event.preventDefault();navigate(url.search);return;}}
   if(button?.matches('.menu-toggle')){
     button.setAttribute('aria-expanded',String(button.getAttribute('aria-expanded')!=='true'));
     return;
@@ -280,20 +386,46 @@ app.addEventListener('click',async event=>{
     if(button.dataset.request){await markRequest(db,button.dataset.request,button.dataset.status);await refresh();if(!currentSession(version))return;notice('De aanvraag is bijgewerkt.');}
   }catch(error){if(currentSession(version))notice(errorMessage(error),true);}finally{busy=false;if(button.isConnected)button.disabled=false;}
 });
-window.addEventListener('popstate',()=>{if(user)render();else authMode(registrationRequested());});
+function closeMenu(event){
+  const menu=app.querySelector('.menu-toggle[aria-expanded=true]');
+  if(!menu)return;
+  if(event.type==='keydown'){
+    if(event.key!=='Escape')return;
+    menu.focus();
+  }else if(event.target.closest('.sidebar'))return;
+  menu.setAttribute('aria-expanded','false');
+}
+document.addEventListener('keydown',closeMenu);
+document.addEventListener('pointerdown',closeMenu);
+document.addEventListener('focusin',closeMenu);
+window.addEventListener('popstate',()=>{
+  if(user){
+    if(location.pathname==='/login')replaceWorkspacePath('/notas/');
+    render();
+  }else authMode(registrationRequested());
+});
 for(const type of ['pointerdown','keydown','scroll'])window.addEventListener(type,()=>{
   if(!user)return;const now=Date.now();
-  if(now-lastActivity>1800000||now-authenticatedAt>28800000){signOut(auth);loginNotice('Je sessie is verlopen. Log opnieuw in.');return;}
+  if(now-lastActivity>1800000||now-authenticatedAt>28800000){signOut(auth).then(()=>loginNotice('Je sessie is verlopen. Log opnieuw in.'));return;}
   lastActivity=now;
   if(now-lastHeartbeat>60000){const version=sessionVersion;lastHeartbeat=now;openSession(db,user).catch(async()=>{if(!currentSession(version))return;await signOut(auth);loginNotice('Je sessie is verlopen. Log opnieuw in.');});}
 },{passive:true});
-setInterval(()=>{if(user&&(Date.now()-lastActivity>=1800000||Date.now()-authenticatedAt>=28800000)){signOut(auth);loginNotice('Je sessie is verlopen. Log opnieuw in.');}},30000);
+setInterval(()=>{if(user&&(Date.now()-lastActivity>=1800000||Date.now()-authenticatedAt>=28800000)){signOut(auth).then(()=>loginNotice('Je sessie is verlopen. Log opnieuw in.'));}},30000);
 onAuthStateChanged(auth,async next=>{
+  const wasSignedIn=Boolean(user);
   sessionVersion++;
-  initial.hidden=true;
+  initial.hidden=!next || (next.uid!==OWNER && !next.emailVerified);
   releaseRevenue();revenueInvoiceDraft=null;user=null;state=null;db=null;draftKey=requestKey();
-  app.hidden=true;app.innerHTML='';login.hidden=false;document.querySelector('.skip').href='#main';
-  if(!next)return;
+  app.hidden=true;app.innerHTML='';login.hidden=!initial.hidden;document.querySelector('.skip').href='#main';
+  if(!next){
+    if(wasSignedIn){
+      history.replaceState(null,'','/login');
+      authMode(false);
+      restoreEmail();
+      loginForm.elements.email.focus();
+    }
+    return;
+  }
   if(next.uid!==OWNER && !next.emailVerified){if(!busy){await signOut(auth);loginNotice('Bevestig je e-mailadres en log opnieuw in.');}return;}
   const ref=workspace(rootDb,next);
   try{
@@ -302,6 +434,8 @@ onAuthStateChanged(auth,async next=>{
     const loaded=await load(ref);
     if(auth.currentUser!==next)return;
     user=next;db=ref;state=loaded;authenticatedAt=started;lastActivity=Date.now();lastHeartbeat=Date.now();
-    login.hidden=true;app.hidden=false;render();document.querySelector('.skip').href='#workspace';
+    if(location.pathname==='/login'||location.pathname==='/login/')replaceWorkspacePath('/notas/');
+    if(loginForm.elements.email.value.trim().toLowerCase()===user.email?.toLowerCase())storeEmail(user.email);
+    initial.hidden=true;login.hidden=true;app.hidden=false;render();document.querySelector('.skip').href='#workspace';
   }catch(error){if(auth.currentUser===next){await signOut(auth);loginNotice(errorMessage(error));}}
 });

@@ -25,12 +25,29 @@ assert any(h['key'].lower() == 'x-robots-tag' and 'noindex' in h['value'].lower(
            for h in group['headers']), 'Missing noindex header for mailstudio previews'
 
 sitemap = [loc.text for loc in ET.parse(root / 'sitemap.xml').iterfind('.//{*}loc')]
+private_path = re.compile(r'^/(?:login|notas)(?:/|$)')
 for path in ('/', route, '/logodesign', '/grafisch-ontwerp.html',
              '/website-laten-maken.html', '/webshop-laten-maken.html'):
     assert sitemap.count(origin + path) == 1, (path, sitemap)
 for url in sitemap:
     path = urlsplit(url).path
     assert path not in aliases and not path.startswith('/mailstudio/'), url
+    assert not private_path.match(path), url
+
+# Both entry points serve the same app, with the same private-page policy.
+assert not (root / 'login').exists(), 'Static content would shadow the login rewrite'
+assert [r for r in hosting['rewrites'] if r.get('source') == '/login'] == [
+    {'source': '/login', 'destination': '/notas/index.html'}]
+assert [r for r in hosting['redirects'] if r.get('source') in ('/login', '/login/')] == [
+    {'source': '/login/', 'destination': '/login', 'type': 301}]
+private_headers = {h['key'].lower(): h['value'] for group in hosting['headers']
+                   if group['source'] == '/{login,login/,notas/**}' for h in group['headers']}
+assert private_headers.get('cache-control') == 'no-store'
+assert private_headers.get('x-robots-tag') == 'noindex, nofollow, noarchive'
+assert private_headers.get('referrer-policy') == 'no-referrer'
+assert private_headers.get('x-frame-options') == 'DENY'
+policy = private_headers['content-security-policy']
+assert "frame-ancestors 'none'" in policy and "form-action 'self'" in policy
 
 
 class Scan(HTMLParser):
@@ -114,6 +131,13 @@ def version(path):
 
 loader = '/contact.js?v=firebase-' + version('contact.js')
 assert '/firebase/contact.js?v=' + version('firebase/contact.js') in (root / 'contact.js').read_text()
+
+# Relative bundle URLs would resolve to different paths under /login and /notas/.
+login = Scan(root / 'notas/index.html')
+assert 'noindex' in login.meta.get('robots', '') and 'login-form' in login.ids
+for asset in ('notas/firebase.js', 'notas/firebase.css'):
+    assert '/' + asset + '?v=' + version(asset) in login.refs, asset
+
 form_markup = re.search(r'<form [^>]*id="contact-form".*?</form>', home.text, re.S).group()
 for file in contact_pages:
     page = pages[file]
@@ -222,6 +246,8 @@ for path, refs in references.items():
         url = urlsplit(urljoin(base, ref))
         if url.netloc != 'jimdesigns.nl':
             continue
+        if path in contact_pages:
+            assert not private_path.match(url.path), (source, ref, 'Private login linked from public page')
         assert url.path not in aliases, (source, ref, 'link directly to ' + route)
         resolved = next((route['destination'] for route in hosting['rewrites']
                          if route.get('source') == url.path), url.path)
@@ -235,7 +261,6 @@ for path, refs in references.items():
 
 assert 'Eigen ontwerpconcepten' in pages[root / 'portfolio.html'].text
 assert '/firebase/contact.js' in (root / 'contact.js').read_text()
-assert (root / 'notas/index.html').is_file() and (root / 'notas/firebase.js').is_file()
 for pattern in ('*.php', '*.sqlite*', '*.db'):
     assert not any(root.rglob(pattern)), pattern
-print(f'Validated routing, SEO, previews, prices, seven concepts, {len(contact_pages)} contact forms, Firebase runtime and {checks} local references.')
+print(f'Validated routing, private login, SEO, previews, prices, seven concepts, {len(contact_pages)} contact forms, Firebase runtime and {checks} local references.')

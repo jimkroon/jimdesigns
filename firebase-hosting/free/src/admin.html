@@ -1,1 +1,57 @@
-<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="dark"><title>Nota’s · JimDesigns</title><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" href="/assets/jimdesigns-favicon.svg"><link rel="stylesheet" href="/notas/style.css"><link rel="stylesheet" href="/notas/firebase.css"><script type="module" src="/notas/firebase.js"></script></head><body><a class="skip" href="#main">Naar inhoud</a><p id="initial-status" class="initial-status" role="status">Je privéomgeving wordt geladen…</p><section id="login" class="login-layout" hidden><div class="login-intro"><a class="brand" href="/"><img src="/assets/jimdesigns-logo.svg" width="36" height="36" alt=""><span>JimDesigns</span></a><div><h1>Je werkruimte.</h1><p>Uren, klanten en nota’s op één plek.</p></div><img class="login-mark" src="/assets/jimdesigns-logo.svg" alt=""></div><main class="login-panel" id="main"><div class="login-content"><h2 id="auth-title" tabindex="-1">Inloggen</h2><p id="auth-help">Open je uren en nota’s.</p><div id="login-status" class="notice error" role="alert" tabindex="-1" hidden></div><form id="login-form"><div class="field"><label for="email">E-mailadres</label><input id="email" name="email" type="email" autocomplete="username" required maxlength="254"></div><div class="field"><label for="password">Wachtwoord</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="72"><small id="signup-password-help" hidden>Gebruik minstens 12 tekens.</small></div><button class="primary full" type="submit">Inloggen</button></form><button id="auth-switch" class="auth-switch" type="button">Maak een account aan</button><a class="back-link" href="/">Terug naar JimDesigns</a></div></main></section><div id="app" hidden></div><noscript><p class="initial-status">Schakel JavaScript in om veilig in te loggen. Je kunt ook mailen naar <a href="mailto:info@jimdesigns.nl">info@jimdesigns.nl</a>.</p></noscript></body></html>
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="color-scheme" content="light">
+  <title>Inloggen · JimDesigns</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/jimdesigns-favicon.svg">
+  <link rel="preload" href="/mailstudio/media/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/mailstudio/media/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/notas/style.css">
+  <link rel="stylesheet" href="/notas/firebase.css">
+  <script type="module" src="/notas/firebase.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Naar inhoud</a>
+  <p id="initial-status" class="initial-status" role="status">JimDesigns laden…</p>
+  <section id="login" class="login-layout" hidden>
+    <div class="login-intro">
+      <a class="brand" href="/"><img src="/assets/jimdesigns-logo.svg" width="36" height="34" alt="">JimDesigns</a>
+      <a class="credit" href="https://unsplash.com/photos/h8FtSJwX2o4" target="_blank" rel="noopener noreferrer">Foto van Tj Holowaychuk op Unsplash</a>
+    </div>
+    <main class="login-panel" id="main">
+      <div class="login-content">
+        <h1 id="auth-title" tabindex="-1">Inloggen</h1>
+        <p id="auth-help">Ga verder naar je dashboard.</p>
+        <div id="login-status" class="notice error" role="alert" tabindex="-1" hidden></div>
+        <form id="login-form" method="post">
+          <div class="field">
+            <label for="email">E-mailadres</label>
+            <input id="email" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="254">
+          </div>
+          <div class="field">
+            <label for="password">Wachtwoord</label>
+            <div class="secret-field">
+              <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="72">
+              <button id="show-password" type="button" aria-label="Wachtwoord tonen" aria-controls="password" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/>
+                </svg>
+              </button>
+            </div>
+            <small id="signup-password-help" hidden>Gebruik minstens 12 tekens.</small>
+          </div>
+          <label class="remember"><input id="remember-email" type="checkbox">E-mailadres onthouden op dit apparaat</label>
+          <button class="primary full" type="submit">Inloggen</button>
+        </form>
+        <button id="auth-switch" class="auth-switch" type="button">Maak een account aan</button>
+      </div>
+      <a class="back-link" href="/">Terug naar JimDesigns</a>
+    </main>
+  </section>
+  <div id="app" hidden></div>
+  <noscript><p class="initial-status">Schakel JavaScript in om in te loggen. Je kunt ook mailen naar <a href="mailto:info@jimdesigns.nl">info@jimdesigns.nl</a>.</p></noscript>
+</body>
+</html>

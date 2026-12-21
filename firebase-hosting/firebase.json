@@ -48,6 +48,11 @@
         "type": 301
       },
       {
+        "source": "/login/",
+        "destination": "/login",
+        "type": 301
+      },
+      {
         "source": "/emailmarketing-uitbesteden.html",
         "destination": "/emailmarketing",
         "type": 301
@@ -183,7 +188,7 @@
         ]
       },
       {
-        "source": "/notas/**",
+        "source": "/{login,login/,notas/**}",
         "headers": [
           {
             "key": "Cache-Control",
@@ -277,6 +282,10 @@
       {
         "source": "/bedankt",
         "destination": "/bedankt.html"
+      },
+      {
+        "source": "/login",
+        "destination": "/notas/index.html"
       }
     ]
   }
