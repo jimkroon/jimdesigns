@@ -1,0 +1,66 @@
+/* Native fragment links also work in the script-free mail preview. */
+.jd-example {
+  display: none;
+  box-sizing: border-box;
+  width: min(100%, 600px);
+  margin: auto;
+  padding: clamp(20px, 6vw, 36px);
+  background: #0a2143;
+  color: #f5faff;
+  font: 16px/1.5 Arial, Helvetica, sans-serif;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.jd-example:target {
+  display: block;
+}
+.jd-example:focus-visible {
+  outline: 3px solid #c2e7ff;
+  outline-offset: -4px;
+}
+.jd-example h2 {
+  margin: 0 0 12px;
+  color: #c2e7ff;
+  font: 800 clamp(26px, 6vw, 36px)/1.07 Arial, Helvetica, sans-serif;
+  letter-spacing: -.04em;
+}
+.jd-example p {
+  margin: 0 0 8px;
+  color: inherit;
+  font: inherit;
+}
+.jd-example .jd-photos {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0;
+}
+.jd-example .jd-photos img {
+  display: block;
+  width: calc(50% - 4px);
+  aspect-ratio: 1;
+  max-height: 34vh;
+  object-fit: cover;
+}
+.jd-example a {
+  display: inline-block;
+  margin-right: 1em;
+  padding: 12px 0;
+  color: #c2e7ff;
+  font: 700 15px/1.35 Arial, Helvetica, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.jd-example a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+/* Each archive uses its own original mail width. */
+.email-shell[width="480"] ~ .jd-example {
+  max-width: 480px;
+}
+.email-shell[width="520"] ~ .jd-example,
+main.email-shell[data-mail] ~ .jd-example {
+  max-width: 520px;
+}

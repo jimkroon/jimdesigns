@@ -10,10 +10,10 @@ export async function foreground(){
   await new Promise(resolve=>{const resume=()=>{if(document.visibilityState==='visible'){document.removeEventListener('visibilitychange',resume);resolve();}};document.addEventListener('visibilitychange',resume);});
 }
 export function connect(name) {
-  const config=development?{...configuration,projectId:'demo-jimdesigns',apiKey:'synthetic-emulator-key'}:configuration;
+  const config=__DEV__?{...configuration,projectId:'demo-jimdesigns',apiKey:'synthetic-emulator-key'}:configuration;
   const app=initializeApp(config,name);
-  if(!development) appCheck=initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider('6LeTqAUuAAAAAKYANnA7WR8Gk9918i55qFM_QtYG'),isTokenAutoRefreshEnabled:true});
+  if(!__DEV__) appCheck=initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider('6LeTqAUuAAAAAKYANnA7WR8Gk9918i55qFM_QtYG'),isTokenAutoRefreshEnabled:true});
   const auth=initializeAuth(app,{persistence:browserSessionPersistence});const db=getFirestore(app);
-  if(development){connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});connectFirestoreEmulator(db,'127.0.0.1',8383);}
+  if(__DEV__){connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});connectFirestoreEmulator(db,'127.0.0.1',8383);}
   auth.languageCode='nl';return {app,auth,db};
 }

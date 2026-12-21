@@ -18,16 +18,23 @@
  const referenceNote=document.createElement('p');referenceNote.className='email-reference-note';document.querySelector('.viewer-controls').after(referenceNote);
  const conceptLabel=p=>p.kind==='website'?'websiteconcept':p.kind==='graphic'?'grafisch ontwerp':'e-mailconcept';
  const params=new URLSearchParams(location.search);let kind=params.get('kind')||'all';if(!['all','website','email','graphic'].includes(kind))kind='all';
+ // The old filter links point at the original collection, not the current studio selection.
+ const legacyLabels={new:'Archief',perfume:'Parfum',luxe:'Luxe',color:'Kleurrijk',flow:'Flows',serious:'Zakelijk'};
  const legacyGroups={new:[],perfume:[],luxe:[0,4,5,8,13,14,15],color:[6,9,12,16,17],flow:[1,2,3,6,7,12],serious:[5,7,10,11]};
- emails.forEach((e,i)=>(e.tags||[]).forEach(tag=>{if(legacyGroups[tag]&&!legacyGroups[tag].includes(i))legacyGroups[tag].push(i);}));
- let legacy=Object.hasOwn(legacyGroups,params.get('filter'))?params.get('filter'):null;
+ emails.forEach((e,i)=>(e.tags||[]).forEach(tag=>{if(Object.hasOwn(legacyGroups,tag)&&!legacyGroups[tag].includes(i))legacyGroups[tag].push(i);}));
+ const archived=emails.map(({id,brand,industry,type,bg})=>({
+   id,brand,industry,type,bg,kind:'email',src:'/previews/'+id+'-cover.webp',url:'/emails/'+id+'.html'
+ }));
+ const filter=params.get('filter');
+ let legacy=Object.hasOwn(legacyGroups,filter)&&legacyGroups[filter].some(i=>archived[i])?filter:null;
  if(legacy||location.hash==='#emaildesign')kind='email';else if(location.hash==='#websites')kind='website';
  let limit=12;const perPage=12;let visible=[];let current=0;let returnFocus=null;let loadTimer;
  const filters=[...document.querySelectorAll('[data-kind]')];const more=document.querySelector('#motion-more');const count=document.querySelector('#motion-result');
  const dialog=document.querySelector('#motion-viewer');const frame=document.querySelector('#motion-frame');const loading=document.querySelector('.viewer-loading');
  function render(){
   grid.dataset.kind=kind;
-  visible=projects.filter(p=>(kind==='all'||p.kind===kind)&&(!legacy||p.kind==='email'));grid.replaceChildren();
+  visible=legacy?legacyGroups[legacy].map(i=>archived[i]).filter(Boolean):projects.filter(p=>kind==='all'||p.kind===kind);
+  grid.replaceChildren();
   const shown=visible.slice(0,limit);
   for(const project of shown){
    const article=document.createElement('article');article.className='portfolio-card';
@@ -39,7 +46,7 @@
    const subtitle=document.createElement('p');subtitle.className='portfolio-subtitle';subtitle.textContent=`${project.industry}`;article.append(button,meta,subtitle);grid.append(article);
   }
   filters.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.kind===kind)));
-  count.textContent=`${shown.length} van ${visible.length} ontwerpen`;more.hidden=shown.length>=visible.length;
+  count.textContent=(legacy?legacyLabels[legacy]+' · ':'')+`${shown.length} van ${visible.length} ontwerpen`;more.hidden=shown.length>=visible.length;
  }
  function openProject(index,source){
   if(source)returnFocus=source;current=(index+visible.length)%visible.length;const project=visible[current];
@@ -53,7 +60,16 @@
   if(!dialog.open)dialog.showModal();document.body.style.overflow='hidden';
   const url=new URL(location.href);url.hash=project.id;history.replaceState(null,'',url);
  }
- frame.addEventListener('load',()=>{if(frame.getAttribute('src')!=='about:blank'){loading.hidden=true;clearTimeout(loadTimer);}});
+ frame.addEventListener('load',()=>{
+  if(frame.getAttribute('src')==='about:blank')return;
+  loading.hidden=true;clearTimeout(loadTimer);
+  // A return link inside an e-mail should never nest the entire site in the reader.
+  if(visible[current]?.kind==='email'){
+   for(const link of frame.contentDocument?.querySelectorAll('a[href="/portfolio.html?kind=email"], a[href="/"], a[href="/#contact"], a[href="/templates.html#collectie"]')||[]){
+    link.target='_top';
+   }
+  }
+ });
  function close(){dialog.close();}
  dialog.querySelector('.viewer-close').addEventListener('click',close);
  dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close();}});
@@ -62,5 +78,13 @@
  filters.forEach(button=>button.addEventListener('click',()=>{kind=button.dataset.kind;legacy=null;limit=12;const url=new URL(location.href);url.searchParams.delete('filter');kind==='all'?url.searchParams.delete('kind'):url.searchParams.set('kind',kind);url.hash='';history.replaceState(null,'',url);render();}));
  more.addEventListener('click',()=>{const before=limit;limit+=perPage;render();grid.children[before]?.querySelector('button')?.focus({preventScroll:true});});
  render();
- const initialHash=decodeURIComponent(location.hash.slice(1));const initial=visible.findIndex(p=>p.id===initialHash);if(initial>=0)openProject(initial);
+ function readHash(){
+  let hash;
+  try{hash=decodeURIComponent(location.hash.slice(1));}catch{return;}
+  const index=visible.findIndex(p=>p.id===hash);
+  if(index>=0)openProject(index);
+  else if(!hash&&dialog.open)close();
+ }
+ readHash();
+ window.addEventListener('hashchange',readHash);
 })();

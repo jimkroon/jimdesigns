@@ -252,6 +252,18 @@
 .invoiceAction > small { width: 100%; font-size: 12px; }
 .invoiceAction .primary { background-color: var(--rev-blue); }
 .invoiceAction .primary:hover:enabled { background: #0f439f; }
+.months { width: 100%; }
+.months dl { max-height: 260px; overflow: auto; }
+.months dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--rev-line);
+  font-weight: 650;
+}
+.months dd { text-align: right; white-space: nowrap; }
+.months small { display: block; font-size: 13px; font-weight: 450; text-wrap: balance; }
 
 /* Search, sort and exclude individual rows without hiding order counts. */
 .listHeading {

@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
-import {prepareRevenueInvoice, calculateRevenueCut, aggregateRevenue, mergeRevenue, nextRevenueDate, revenueCsv, revenueTimeframes, revenueTotal, selectRevenue, validateRevenueRange} from './core';
-import type {RevenueInvoiceDraft, CutScope, RevenueCut, RevenueMetadata, RevenueReport, RevenueResult, RevenueRow} from './core';
+import {prepareRevenueInvoice, calculateRevenueCut, aggregateRevenue, mergeRevenue, nextRevenueDate, revenueCsv, completedRevenueMonths, revenueTimeframes, revenueTotal, selectRevenue, validateRevenueRange} from './core';
+import type {RevenueInvoiceDraft, CutScope, RevenueCut, RevenueMetadata, RevenueMonth, RevenueReport, RevenueResult, RevenueRow} from './core';
+import {accountRate, readRate, rememberRate} from './rate';
 import styles from './EmailRevenue.module.css';
 
 type Props = {onPrepareInvoice?: (draft: RevenueInvoiceDraft) => void; connected: boolean; autoLoad?: boolean; endpoint?: string; authorize?: () => Promise<Record<string, string>>};
@@ -20,7 +21,10 @@ export default function EmailRevenue({onPrepareInvoice, connected, autoLoad = fa
   const [excluded, setExcluded] = useState<string[]>([]);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('revenue');
-  const [cutPercentage, setCutPercentage] = useState('17');
+  const [account, setAccount] = useState({name: '', basisPoints: 1900});
+  const [cutPercentage, setCutPercentage] = useState('');
+  const [rateSaveFailed, setRateSaveFailed] = useState(false);
+  const pendingRate = useRef<{id: string; value: string} | null>(null);
   const [cutScope, setCutScope] = useState<CutScope>('selection');
   const [cutIds, setCutIds] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -29,10 +33,20 @@ export default function EmailRevenue({onPrepareInvoice, connected, autoLoad = fa
   const controller = useRef<AbortController | null>(null);
   const operation = useRef(0);
   useEffect(() => () => { operation.current++; controller.current?.abort(); }, []);
+  function saveRate() {
+    const pending = pendingRate.current;
+    pendingRate.current = null;
+    if (pending) return rememberRate(pending.id, pending.value);
+  }
+  useEffect(() => {
+    // Navigation and a reload can remove the input before blur fires.
+    window.addEventListener('pagehide', saveRate);
+    return () => {window.removeEventListener('pagehide', saveRate); saveRate();};
+  }, []);
 
   useEffect(() => {if (connected && autoLoad) void load();}, [connected, autoLoad]);
 
-  async function load() {
+  async function load(requestMonths = false) {
     controller.current?.abort(); const abort = new AbortController(); controller.current = abort;
     const mine = ++operation.current;
     setError(''); setReport(null); setBusy(true); setProgress('Je Klaviyo-account en flows controleren…');
@@ -54,30 +68,51 @@ export default function EmailRevenue({onPrepareInvoice, connected, autoLoad = fa
       const {metadata: meta} = await request({part: 'metadata'});
       if (!meta) throw new Error('De Klaviyo-accountgegevens ontbreken.');
       if (mine !== operation.current) return;
-      setMetadata(meta); if (!metadata || metadata.accountId !== meta.accountId) setWelcomeIds(meta.welcomeIds);
-      const chunks = revenueTimeframes(dates.start, dates.end, meta.timezone);
-      const groups: RevenueRow[][] = []; let nextAllowed = 0; let fetchedAt = new Date().toISOString();
+      if (metadata?.accountId !== meta.accountId) {
+        const profile = await accountRate(meta.accountId);
+        if (mine !== operation.current) return;
+        setAccount(profile);
+        setWelcomeIds(meta.welcomeIds);
+        setCutPercentage(readRate(meta.accountId, profile.basisPoints));
+        setRateSaveFailed(false);
+        setExcluded([]); setCutIds([]); setCutScope('selection'); setMode('all'); setIncludeWelcome(true);
+      }
+      setMetadata(meta);
+      let nextAllowed = 0, fetchedAt = new Date().toISOString();
+      const periods = completedRevenueMonths(dates.start, dates.end, meta.timezone, fetchedAt);
+      // The Worker waits up to 31 seconds between requests. Keep long-range
+      // analysis fast and let the owner explicitly request the extra breakdown.
+      const byMonth = periods.length > 0 && (periods.length <= 3 || requestMonths);
+      const chunks = byMonth ? periods.map(range => ({...range, index: 0})) :
+        revenueTimeframes(dates.start, dates.end, meta.timezone).map((_, index) => ({...dates, index}));
+      const groups: RevenueRow[][] = [], months: RevenueMonth[] = [];
+      const names = Object.fromEntries(meta.flows.map(f => [f.id, f.name]));
       for (let chunk = 0; chunk < chunks.length; chunk++) {
+        const {start, end, index} = chunks[chunk];
+        const rows: RevenueRow[] = [];
         for (const type of ['campaign', 'flow'] as const) {
           const results: RevenueResult[] = []; const seen = new Set<string>(); let cursor = '';
           do {
             if (seen.has(cursor) || seen.size >= 100) throw new Error('Klaviyo gaf ongeldige rapportpagina’s terug. Het totaal is niet berekend.');
             seen.add(cursor);
             const remaining = nextAllowed - Date.now();
-            setProgress(remaining > 0 ? `${type === 'flow' ? 'Flows' : 'Campagnes'} laden zodra Klaviyo de volgende aanvraag toestaat…` : `${type === 'flow' ? 'Flows' : 'Campagnes'} ophalen${chunks.length > 1 ? ` · periode ${chunk + 1} van ${chunks.length}` : ''}…`);
+            const progress = chunks.length > 1 ? ` · ${byMonth ? 'maand' : 'periode'} ${chunk + 1} van ${chunks.length}` : '';
+            setProgress(`${type === 'flow' ? 'Flows' : 'Campagnes'}${progress}${remaining > 0 ? ' laden zodra Klaviyo de volgende aanvraag toestaat' : ' ophalen'}…`);
             await pause(remaining);
-            const value = await request({part: type, start: dates.start, end: dates.end, chunk: String(chunk), cursor});
+            const value = await request({part: type, start, end, chunk: String(index), cursor});
             if (!Array.isArray(value.results)) throw new Error('Het Klaviyo-rapport is onvolledig.');
             results.push(...value.results); cursor = value.next || ''; nextAllowed = Date.now() + (value.requestDelayMs || 0);
             // Display the oldest page timestamp, never make a partially cached report look newer.
             if (!value.fetchedAt) throw new Error('De ophaaltijd van het rapport ontbreekt.');
             if (value.fetchedAt < fetchedAt) fetchedAt = value.fetchedAt;
           } while (cursor);
-          groups.push(aggregateRevenue(results, type, Object.fromEntries(meta.flows.map(f => [f.id, f.name]))));
+          rows.push(...aggregateRevenue(results, type, names));
         }
+        groups.push(rows);
+        if (byMonth) months.push({start, end, rows});
       }
       if (mine !== operation.current) return;
-      setReport({start: dates.start, end: dates.end, fetchedAt, metadata: meta, rows: mergeRevenue(groups)});
+      setReport({...dates, fetchedAt, metadata: meta, rows: mergeRevenue(groups), months: byMonth ? months : undefined});
     } catch (reason) { if (mine === operation.current && !abort.signal.aborted) setError(reason instanceof Error ? reason.message : 'Ophalen is niet gelukt. Probeer opnieuw.'); }
     finally { if (mine === operation.current) { setBusy(false); setProgress(''); } }
   }
@@ -89,7 +124,15 @@ export default function EmailRevenue({onPrepareInvoice, connected, autoLoad = fa
   let cut: RevenueCut | undefined, cutError = '';
   try {cut = calculateRevenueCut(selected, cutPercentage, cutScope, cutIds);} catch (error) {cutError = error instanceof Error ? error.message : 'Controleer je percentage.';}
   let invoiceDraft: RevenueInvoiceDraft | undefined, invoiceError = '';
-  if (report && cut) {try {invoiceDraft = prepareRevenueInvoice(report, cut);} catch (error) {invoiceError = error instanceof Error ? error.message : 'Controleer je selectie.';}}
+  if (report && cut) {try {invoiceDraft = prepareRevenueInvoice(report, cut, selection);} catch (error) {invoiceError = error instanceof Error ? error.message : 'Controleer je selectie.';}}
+  const needsMonths = report && report.metadata.currency === 'EUR' && !report.months &&
+    completedRevenueMonths(report.start, report.end, report.metadata.timezone, report.fetchedAt).length > 1;
+  function prepareInvoice() {
+    if (!invoiceDraft || !onPrepareInvoice) return;
+    const rate = (invoiceDraft.basisPoints / 100).toLocaleString('nl-NL');
+    const period = `${labelDate(invoiceDraft.start)} t/m ${labelDate(invoiceDraft.end)}`;
+    if (window.confirm(`Is ${rate}%${account.name ? ' voor ' + account.name : ''} met minimaal €250 per maand afgesproken?\n\n${period}\nConceptnota van ${money(invoiceDraft.amountCents)} klaarzetten?`)) onPrepareInvoice(invoiceDraft);
+  }
   const visible = (report?.rows || []).filter(r => r.name.toLocaleLowerCase('nl-NL').includes(query.toLocaleLowerCase('nl-NL'))).sort((a, b) => sort === 'name' ? a.name.localeCompare(b.name, 'nl') : sort === 'orders' ? b.orders - a.orders : b.cents - a.cents);
   function changeDates(next: {start: string; end: string}, period = '') { operation.current++; controller.current?.abort(); setBusy(false); setProgress(''); setReport(null); setError(''); setDates(next); setActivePeriod(period); }
   function preset(value: string) {
@@ -102,7 +145,7 @@ export default function EmailRevenue({onPrepareInvoice, connected, autoLoad = fa
   function exclude(id: string, checked: boolean) { setExcluded(previous => checked ? previous.filter(value => value !== id) : [...new Set([...previous, id])]); }
   function exportCsv() {
     if (!report) return;
-    const url = URL.createObjectURL(new Blob([revenueCsv(report, selected, cut)], {type: 'text/csv;charset=utf-8;'}));
+    const url = URL.createObjectURL(new Blob([revenueCsv(report, selected, cut, invoiceDraft)], {type: 'text/csv;charset=utf-8;'}));
     const link = document.createElement('a'); link.href = url; link.download = `emailomzet-${report.start}-${report.end}.csv`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   return <div className={styles.dashboard}>
@@ -110,7 +153,7 @@ export default function EmailRevenue({onPrepareInvoice, connected, autoLoad = fa
       <div className={styles.presets}>{[['this-month', 'Deze maand'], ['last-month', 'Vorige maand'], ['30', '30 dagen'], ['year', 'Dit jaar']].map(([value, label]) => <button key={value} className={activePeriod === value ? styles.active : ''} aria-pressed={activePeriod === value} onClick={() => preset(value)}>{label}</button>)}</div>
       <form onSubmit={event => { event.preventDefault(); void load(); }} className={styles.dateForm}>
         <label>Van<input type="date" value={dates.start} required onChange={event => changeDates({...dates, start: event.target.value})}/></label><label>Tot en met<input type="date" value={dates.end} required onChange={event => changeDates({...dates, end: event.target.value})}/></label>
-        <button className={styles.primary} disabled={!connected || busy}>{busy ? 'Rapport ophalen…' : 'Rapport bekijken'}<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg></button>
+        <button className={styles.primary} disabled={!connected || busy}>{busy ? 'Rapport ophalen…' : 'Rapport bekijken'}</button>
       </form>
     </section>
     {!connected && <section className={styles.emptyState} aria-labelledby="revenue-connect"><svg className={styles.emptyIcon} viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M10 12h28v25H10zM10 19h28M17 27h5m4 0h5m-14 5h5"/><path d="M17 8v8m14-8v8"/></svg><h2 id="revenue-connect">Je echte cijfers beginnen hier.</h2><p>De beveiligde plek voor je omzet is klaar. De Klaviyo-rapportagekoppeling moet nog worden aangesloten.</p><span className={styles.connectionStatus}>Klaviyo nog niet gekoppeld</span><p className={styles.small}>Je ziet hier pas bedragen en flows als ze uit jouw Klaviyo-account zijn opgehaald. Er worden geen voorbeeldbedragen getoond.</p></section>}
@@ -125,19 +168,46 @@ export default function EmailRevenue({onPrepareInvoice, connected, autoLoad = fa
         <details className={styles.flowMapping}><summary>{welcomeIds.length ? 'Welkomstflows controleren' : 'Welke flow is je welkomstflow?'}</summary><p>Selecteer alle versies die je als welkomstflow wilt kunnen uitsluiten. Dit verandert alleen jouw rapport.</p><div>{metadata?.flows.map(flow => <label key={flow.id}><input type="checkbox" checked={welcomeIds.includes(flow.id)} onChange={event => setWelcomeIds(previous => event.target.checked ? [...previous, flow.id] : previous.filter(id => id !== flow.id))}/><span>{flow.name}<small>{flow.id}</small></span></label>)}</div></details>
       </section>
       <section className={styles.cut} aria-labelledby="cut-title">
-        <div className={styles.cutHeading}><div><h2 id="cut-title">Jouw cut</h2><p>Bepaal je percentage en welke omzet meetelt.</p></div><div className={styles.cutResult}><span>Jouw vergoeding</span><strong data-testid="revenue-cut" aria-live="polite">{cut ? money(cut.cents) : '—'}</strong></div></div>
+        <div className={styles.cutHeading}><div><h2 id="cut-title">Jouw cut</h2><p>Bepaal je percentage en welke omzet meetelt.</p></div><div className={styles.cutResult}><span>Vóór maandminimum</span><strong data-testid="revenue-cut" aria-live="polite">{cut ? money(cut.cents) : '—'}</strong></div></div>
         <div className={styles.cutFields}>
-          <label>Je percentage<span className={styles.percentageInput}><input aria-label="Je percentage" type="text" inputMode="decimal" value={cutPercentage} maxLength={6} aria-invalid={!!cutError} aria-describedby={cutError?'cut-error':'cut-basis'} onChange={event=>setCutPercentage(event.target.value)}/><span aria-hidden="true">%</span></span></label>
+          <label>Je percentage<span className={styles.percentageInput}>
+            <input aria-label="Je percentage" type="text" inputMode="decimal" value={cutPercentage} maxLength={6} aria-invalid={!!cutError} aria-describedby={cutError?'cut-error':'cut-basis rate-hint'}
+              onChange={event => {
+                pendingRate.current = {id: report.metadata.accountId, value: event.target.value};
+                setCutPercentage(event.target.value);
+              }}
+              onBlur={() => {
+                const saved = saveRate();
+                if (cut && saved !== undefined) setRateSaveFailed(!saved);
+              }}/>
+            <span aria-hidden="true">%</span>
+          </span></label>
           <label>Berekenen over<select aria-label="Berekenen over" value={cutScope} onChange={event=>setCutScope(event.target.value as CutScope)}><option value="selection">Mijn huidige selectie</option><option value="campaign">Alleen geselecteerde campagnes</option><option value="flow">Alleen geselecteerde flows</option><option value="custom">Zelf onderdelen kiezen</option></select></label>
         </div>
         {cutError && <p className={styles.cutError} id="cut-error" role="alert">{cutError}</p>}
         {cutScope==='custom' && <div className={styles.cutOptions} role="group" aria-label="Onderdelen voor jouw cut">{selected.length ? selected.map(row=>{const key=`${row.type}:${row.id}`;return <label key={key}><input type="checkbox" checked={cutIds.includes(key)} onChange={event=>setCutIds(previous=>event.target.checked?[...previous,key]:previous.filter(id=>id!==key))}/><span>{row.name}<small>{row.type==='campaign'?'Campagne':'Flow'} · {money(row.cents)}</small></span></label>;}) : <p>Er staan geen onderdelen in je omzetselectie.</p>}</div>}
         <p className={styles.cutBasis} id="cut-basis">{cut ? <>{(cut.basisPoints/100).toLocaleString('nl-NL')}% van {money(cut.baseCents)} · {cut.rows.length} {cut.rows.length===1?'onderdeel':'onderdelen'}</> : 'Je vergoeding verschijnt zodra je percentage geldig is.'}</p>
-        <p className={styles.cutHint}>Je cut volgt je selectie: uitgesloten regels en een uitgesloten welkomstflow tellen niet mee. We ronden één keer af op centen.</p>
+        <p className={styles.cutHint} id="rate-hint" role="status">{account.name ? `Afspraak met ${account.name}` : 'Standaardtarief'} {account.basisPoints / 100}%. {rateSaveFailed ? 'Je browser kon het percentage niet bewaren. Controleer het bij je volgende bezoek.' : 'Je browser onthoudt het percentage voor dit Klaviyo-account.'}</p>
         {onPrepareInvoice && <div className={styles.invoiceAction}>
-          <div><span>Notabedrag · minimaal €250</span><strong data-testid="revenue-invoice-amount">{invoiceDraft ? money(invoiceDraft.amountCents) : '—'}</strong><p>{invoiceError || (!invoiceDraft ? 'Vul een geldig percentage in om een nota klaar te zetten.' : invoiceDraft.minimumApplied ? `Je berekende cut is ${money(invoiceDraft.cutCents)}. Voor je nota geldt het minimum van €250.` : 'Je cut ligt op of boven €250 en wordt volledig overgenomen.')}</p></div>
-          <button type="button" className={styles.primary} disabled={!invoiceDraft || cutScope==='custom' && !cut?.rows.length} onClick={()=>invoiceDraft && onPrepareInvoice(invoiceDraft)}>Nota klaarzetten<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg></button>
-          <small>Kies daarna je klant en notadatum. Je controleert eerst het voorbeeld.</small>
+          <div aria-live="polite">
+            <span>Notabedrag · minimaal €250 per maand</span>
+            <strong data-testid="revenue-invoice-amount">{invoiceDraft ? money(invoiceDraft.amountCents) : '—'}</strong>
+            <p>{invoiceError || (!invoiceDraft ? 'Vul een geldig percentage in.' :
+              invoiceDraft.months.length > 1 ? `Som van ${invoiceDraft.months.length} maanden, per maand afgerond op centen.` :
+              !cut?.rows.length ? 'Klaviyo meldt geen e-mailomzet voor deze maand. Controleer of het minimum geldt.' :
+              invoiceDraft.minimumApplied ? 'Voor deze maand geldt de minimumvergoeding.' : 'Je cut ligt op of boven het maandminimum.')}</p>
+          </div>
+          <button type="button" className={styles.primary} disabled={!invoiceDraft} onClick={prepareInvoice}>Nota klaarzetten</button>
+          {needsMonths && <button type="button" className={styles.reset} onClick={() => void load(true)}>Maandbedragen ophalen</button>}
+          {invoiceDraft && invoiceDraft.months.length > 1 && <details className={styles.months}>
+            <summary>Bekijk de maandbedragen</summary>
+            <dl>{invoiceDraft.months.map(month => <div key={month.start}>
+              <dt>{new Intl.DateTimeFormat('nl-NL', {month:'long', year:'numeric', timeZone:'UTC'}).format(new Date(month.start))}
+                <small>{money(month.baseCents)} omzet · {money(month.cutCents)} cut</small></dt>
+              <dd>{money(month.amountCents)}{month.minimumApplied && <small>Minimum</small>}</dd>
+            </div>)}</dl>
+          </details>}
+          {invoiceDraft && <small>Bevestig je tarief en kies daarna de klant en notadatum.</small>}
         </div>}
 
       </section>

@@ -1,7 +1,9 @@
 export type RevenueRow = {id: string; type: 'campaign' | 'flow'; name: string; cents: number; orders: number};
 export type RevenueSelection = {campaigns: boolean; flows: boolean; welcome: boolean; welcomeIds: string[]; excluded: string[]};
 export type RevenueMetadata = {accountId: string; timezone: string; currency: string; metricId: string; welcomeIds: string[]; welcomeConfigured: boolean; flows: {id: string; name: string}[]};
-export type RevenueReport = {start: string; end: string; fetchedAt: string; metadata: RevenueMetadata; rows: RevenueRow[]};
+type DateRange = {start: string; end: string};
+export type RevenueMonth = DateRange & {rows: RevenueRow[]};
+export type RevenueReport = DateRange & {fetchedAt: string; metadata: RevenueMetadata; rows: RevenueRow[]; months?: RevenueMonth[]};
 export type RevenueResult = {groupings: Record<string, string>; statistics: {conversion_value: number; conversions: number}};
 export function validRevenueDate(value: string) {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
@@ -12,6 +14,18 @@ export function nextRevenueDate(value: string, amount = 1) {
 export function validateRevenueRange(start: string, end: string) {
   if (!validRevenueDate(start) || !validRevenueDate(end) || start > end) throw new Error('Kies een geldige begin- en einddatum.');
   if ((Date.parse(end) - Date.parse(start)) / 86400000 > 3660) throw new Error('Kies maximaal tien jaar tegelijk.');
+}
+export function completedRevenueMonths(start: string, end: string, timezone: string, asOf: string): DateRange[] {
+  validateRevenueRange(start, end);
+  const today = new Intl.DateTimeFormat('en-CA', {timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date(asOf));
+  if (!start.endsWith('-01') || end >= today || !nextRevenueDate(end).endsWith('-01')) return [];
+  const months: DateRange[] = [];
+  for (let cursor = start; cursor <= end;) {
+    const next = nextRevenueDate(cursor, 31).slice(0, 7) + '-01';
+    months.push({start: cursor, end: nextRevenueDate(next, -1)});
+    cursor = next;
+  }
+  return months;
 }
 function localInstant(date: string, time: string, timezone: string) {
   const target = Date.parse(`${date}T${time}Z`); let guess = target;
@@ -54,11 +68,15 @@ export function selectRevenue(rows: RevenueRow[], selection: RevenueSelection) {
 export function revenueTotal(rows: RevenueRow[]) { return rows.reduce((sum, r) => ({cents: sum.cents + r.cents, orders: sum.orders + r.orders}), {cents: 0, orders: 0}); }
 export type CutScope = 'selection' | 'campaign' | 'flow' | 'custom';
 export type RevenueCut = {basisPoints: number; baseCents: number; cents: number; rows: RevenueRow[]; scope: CutScope};
-export function calculateRevenueCut(rows: RevenueRow[], percentage: string, scope: CutScope = 'selection', ids: string[] = []): RevenueCut {
+export function percentageBasisPoints(percentage: string) {
   const match = /^(\d{1,3})(?:[.,](\d{1,2}))?$/.exec(percentage.trim());
   if (!match) throw new Error('Vul een percentage van 0 tot 100 in, met maximaal twee decimalen.');
   const basisPoints = Number(match[1]) * 100 + Number((match[2] || '').padEnd(2, '0'));
   if (basisPoints > 10000) throw new Error('Je percentage moet tussen 0 en 100 liggen.');
+  return basisPoints;
+}
+export function calculateRevenueCut(rows: RevenueRow[], percentage: string, scope: CutScope = 'selection', ids: string[] = []): RevenueCut {
+  const basisPoints = percentageBasisPoints(percentage);
   const included = rows.filter(row => scope === 'selection' || (scope === 'custom' ? ids.includes(`${row.type}:${row.id}`) : row.type === scope));
   const baseCents = revenueTotal(included).cents, product = baseCents * basisPoints;
   if (!Number.isSafeInteger(baseCents) || !Number.isSafeInteger(product)) throw new Error('Dit bedrag is te groot om je cut nauwkeurig te berekenen.');
@@ -72,22 +90,45 @@ export function revenueInvoiceAmount(cutCents: number, minimumCents = 25000) {
   if (amountCents < 1 || amountCents > 99999999) throw new Error('Het notabedrag moet tussen €0,01 en €999.999,99 liggen.');
   return {amountCents, minimumApplied: cutCents < minimumCents};
 }
-export type RevenueInvoiceDraft = {amountCents: number; cutCents: number; baseCents: number; basisPoints: number; minimumApplied: boolean; start: string; end: string; description: string};
-export function prepareRevenueInvoice(report: Pick<RevenueReport, 'start' | 'end' | 'metadata'>, cut: RevenueCut): RevenueInvoiceDraft {
-  validateRevenueRange(report.start, report.end);
+type InvoiceMonth = DateRange & {amountCents: number; cutCents: number; baseCents: number; minimumApplied: boolean};
+export type RevenueInvoiceDraft = InvoiceMonth & {basisPoints: number; description: string; months: InvoiceMonth[]};
+export function prepareRevenueInvoice(report: RevenueReport, cut: RevenueCut, selection: RevenueSelection): RevenueInvoiceDraft {
   if (report.metadata.currency !== 'EUR') throw new Error('Je notafunctie ondersteunt alleen bedragen in euro’s.');
-  const amount = revenueInvoiceAmount(cut.cents);
+  const periods = completedRevenueMonths(report.start, report.end, report.metadata.timezone, report.fetchedAt);
+  if (!periods.length) throw new Error('Kies voor een nota één of meer volledige, afgelopen kalendermaanden. Voor een deel van een maand kun je de omzet bekijken en exporteren.');
+  const unfiltered = cut.scope === 'selection' && selection.campaigns && selection.flows && selection.welcome && !selection.excluded.length;
+  if (!cut.rows.length && (report.rows.length || !unfiltered)) throw new Error('Er valt niets binnen je selectie. Controleer welke omzet meetelt en waarover je de cut berekent.');
+  const source = report.months || (periods.length === 1 ? [report] : []);
+  if (source.length !== periods.length) throw new Error('Haal de omzet per maand op om de minimumvergoeding te berekenen.');
+  // Match by type and ID, even when the same flow occurs in several months.
+  const eligible = new Set(cut.rows.map(row => `${row.type}:${row.id}`));
+  const months = periods.map(({start, end}, index) => {
+    const month = source[index];
+    if (month.start !== start || month.end !== end) throw new Error('De maandrapporten sluiten niet aan. Haal het rapport opnieuw op.');
+    const rows = month.rows.filter(row => eligible.has(`${row.type}:${row.id}`));
+    if (!rows.length && (month.rows.length || !unfiltered)) throw new Error('In minstens één maand valt niets binnen je selectie. Controleer je filters of kies een kortere periode.');
+    const monthly = calculateRevenueCut(rows, String(cut.basisPoints / 100));
+    return {start, end, baseCents: monthly.baseCents, cutCents: monthly.cents, ...revenueInvoiceAmount(monthly.cents)};
+  });
+  if (months.reduce((sum, month) => sum + month.baseCents, 0) !== cut.baseCents) throw new Error('De maandbedragen komen niet overeen met de selectie. Haal het rapport opnieuw op.');
+  const amountCents = months.reduce((sum, month) => sum + month.amountCents, 0);
+  if (amountCents > 99999999) throw new Error('Het totale notabedrag is hoger dan €999.999,99. Kies een kortere periode.');
+  const minimumApplied = months.some(month => month.minimumApplied);
   const date = (value: string) => value.split('-').reverse().join('-');
   const percent = (cut.basisPoints / 100).toLocaleString('nl-NL');
-  const description = `E-mailmarketing ${date(report.start)} t/m ${date(report.end)} (${percent}%)${amount.minimumApplied ? ' - minimumvergoeding €250,00' : ''}`;
-  return {...amount, cutCents: cut.cents, baseCents: cut.baseCents, basisPoints: cut.basisPoints, start: report.start, end: report.end, description};
+  const description = `E-mailmarketing ${date(report.start)} t/m ${date(report.end)} (${percent}%)${minimumApplied ? ' - minimumvergoeding €250,00 per maand' : ''}`;
+  return {months, amountCents, minimumApplied, cutCents: cut.cents, baseCents: cut.baseCents, basisPoints: cut.basisPoints, start: report.start, end: report.end, description};
 }
-export function revenueCsv(report: RevenueReport, rows: RevenueRow[], cut?: RevenueCut) {
+export function revenueCsv(report: RevenueReport, rows: RevenueRow[], cut?: RevenueCut, draft?: RevenueInvoiceDraft) {
   const cell = (value: unknown) => '"' + String(value ?? '').replace(/^[=+\-@\t\r]/, "'$&").replaceAll('"', '""') + '"';
+  const amount = (cents: number) => (cents / 100).toFixed(2).replace('.', ',');
   const sum = revenueTotal(rows);
   return '\uFEFF' + [
     ['Bron', 'Klaviyo Reporting API'], ['Van', report.start], ['Tot en met', report.end], ['Datumbasis', 'Verzenddatum'], ['Tijdzone', report.metadata.timezone], ['Valuta', report.metadata.currency], ['Opgehaald', report.fetchedAt], [],
     ['Naam', 'Type', 'ID', 'Omzet', 'Bestellingen'], ...rows.map(r => [r.name, r.type === 'flow' ? 'Flow' : 'Campagne', r.id, (r.cents / 100).toFixed(2).replace('.', ','), r.orders]), ['Totaal', '', '', (sum.cents / 100).toFixed(2).replace('.', ','), sum.orders],
     ...(cut ? [[], ['Jouw cut (%)', (cut.basisPoints / 100).toFixed(2).replace('.', ',')], ['Cut berekend over', (cut.baseCents / 100).toFixed(2).replace('.', ',')], ['Onderdelen voor cut', cut.rows.map(row => `${row.type}:${row.id}`).join(', ')], ['Jouw cut', (cut.cents / 100).toFixed(2).replace('.', ',')]] : []),
+    ...(draft ? [[], ['Maand', 'Grondslag', 'Cut', 'Minimum toegepast', 'Notabedrag'],
+      ...draft.months.map(month => [month.start.slice(0, 7), amount(month.baseCents), amount(month.cutCents), month.minimumApplied ? 'Ja' : 'Nee', amount(month.amountCents)]),
+      ['Notatotaal', '', '', '', amount(draft.amountCents)]] : []),
   ].map(row => row.map(cell).join(';')).join('\r\n');
 }

@@ -5,7 +5,8 @@
   const price = num => subtotal.format(num * 12.5);
   const max = 99;
   let quantity = 1;
-  let inBag = 0;
+  const resumeBag = new URLSearchParams(location.search).get('mandje') === 'espresso';
+  let inBag = resumeBag ? 1 : 0;
 
   function render() {
     get('#quantity').value = quantity;
@@ -54,6 +55,7 @@
     if (event.target === dialog && event.clientX < dialog.getBoundingClientRect().left) dialog.close();
   });
   render();
+  if (resumeBag) showBag();
 })();
 
 const dose = document.querySelector('#dose');

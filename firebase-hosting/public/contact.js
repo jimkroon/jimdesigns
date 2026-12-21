@@ -5,7 +5,7 @@
   // Keep the browser from posting personal details while the module loads,
   // or if the visitor's connection prevents it from loading at all.
   form.addEventListener('submit', event => event.preventDefault());
-  const load = () => import('/firebase/contact.js?v=c8e50ffd73ca').catch(() => {
+  const load = () => import('/firebase/contact.js?v=2fa69c7ee181').catch(() => {
     const status = form.querySelector('.form-status');
     status.textContent = 'Het formulier kon niet laden. Vernieuw de pagina of mail info@jimdesigns.nl.';
     status.classList.add('is-error');

@@ -7,8 +7,9 @@
 <title>Hoe zet jij je eerste kop? | Slowday</title>
 <link rel="stylesheet" href="mail.css">
 <script defer src="../reader-keys.js"></script>
+<link rel="stylesheet" href="/template-studio/demo.css">
 </head>
-<body>
+<body id="jd-mail">
 <div hidden>Welkom bij Slowday. Kies de maling voor jouw manier van koffiezetten.</div>
 <main data-email-shell class="welkom">
 <header>slowday.</header>
@@ -26,7 +27,18 @@
 </div>
 </section>
 <section class="tip"><img src="schenken.jpg" alt="Versgezette koffie in een kop." width="600"><div><h2>Eerst eens proeven</h2><p>Probeer morgen één standje grover of fijner. Houd de hoeveelheid koffie en water gelijk. Wat vind jij lekkerder?</p></div></section>
-<footer id="voorkeuren"><div class="brand">slowday.</div><a href="#voorkeuren">Voorkeuren wijzigen</a><a href="#voorkeuren">Afmelden</a></footer>
+<footer id="voorkeuren"><div class="brand">slowday.</div><a href="#preferences">Voorkeuren wijzigen</a><a href="#unsubscribe">Afmelden</a></footer>
 </main>
+
+<section class="jd-example" id="preferences" aria-labelledby="jd-preferences" tabindex="-1">
+  <h2 id="jd-preferences">Je mailvoorkeuren</h2>
+  <p>Hier kies je normaal welke mails je ontvangt. Deze voorbeeldmail bewaart geen voorkeuren.</p>
+  <a href="#jd-mail">Terug naar de mail</a>
+</section>
+<section class="jd-example" id="unsubscribe" aria-labelledby="jd-unsubscribe" tabindex="-1">
+  <h2 id="jd-unsubscribe">Afmelden in een voorbeeldmail</h2>
+  <p>Je bekijkt een ontwerp van JimDesigns. Je bent nergens voor aangemeld en er is niets gewijzigd.</p>
+  <a href="#jd-mail">Terug naar de mail</a>
+</section>
 </body>
 </html>

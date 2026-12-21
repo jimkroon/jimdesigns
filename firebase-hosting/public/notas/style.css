@@ -6,11 +6,11 @@
 .paper-head>span:last-child{font-size:11px;font-variant-numeric:tabular-nums}
 .paper-subject{margin-top:18px;padding-bottom:22px;border-bottom:1px solid #d3d3cf;color:#555;font-size:12px}
 .paper-parties{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:25px}
-.paper h3{font-family:Arial,Helvetica,sans-serif;font-size:9px;color:#777;font-weight:400;text-transform:uppercase;letter-spacing:0}
+.paper h3{font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#515968;font-weight:400;text-transform:uppercase;letter-spacing:0}
 .party{display:flex;flex-direction:column;gap:3px;margin-top:8px}
 .party span:first-child{font-size:12px}
 .paper-date{display:flex;flex-direction:column;gap:6px;margin:32px 0 36px}
-.paper-date>span:first-child{font-size:9px;color:#777}
+.paper-date>span:first-child{font-size:11px;color:#515968}
 .paper-table-head,.paper-row{display:flex;justify-content:space-between;gap:20px;padding:11px 12px}
 .paper-table-head{background:#f2f2ef;font-size:10px}
 .paper-row{align-items:flex-start;padding-top:17px;padding-bottom:20px;border-bottom:1px solid #ddd}

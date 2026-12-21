@@ -106,10 +106,87 @@ test('invoice minimum raises a smaller commission to €250 and preserves larger
  for(const value of [NaN,Infinity,25000.5,100000000])assert.throws(()=>core.revenueInvoiceAmount(value));
 });
 
+const fullSelection={campaigns:true,flows:true,welcome:true,welcomeIds:['welcome'],excluded:[]};
+const singleReport={start:'2026-10-01',end:'2026-10-31',fetchedAt:'2026-12-01T10:00:00Z',metadata:{currency:'EUR',timezone:'Europe/Amsterdam'},rows:[{id:'c',type:'campaign',name:'Campagne',cents:143096,orders:22}]};
+function invoice(report,rate='19',selection=fullSelection,scope='selection',ids=[]){
+ const cut=core.calculateRevenueCut(core.selectRevenue(report.rows,selection),rate,scope,ids);
+ return core.prepareRevenueInvoice(report,cut,selection);
+}
 test('cut-to-invoice drafts retain period and minimum explanation and reject foreign currency',()=>{
- const report={start:'2026-10-15',end:'2026-11-10',metadata:{currency:'EUR'}};
- const rows=[{id:'c',type:'campaign',name:'Campagne',cents:143096,orders:22}];const cut=core.calculateRevenueCut(rows,'17');
- const draft=core.prepareRevenueInvoice(report,cut);assert.equal(draft.amountCents,25000);assert.equal(draft.cutCents,24326);assert.equal(draft.minimumApplied,true);assert.match(draft.description,/15-10-2026 t\/m 10-11-2026/);assert.match(draft.description,/minimumvergoeding €250,00/);
- const high=core.prepareRevenueInvoice(report,core.calculateRevenueCut([{...rows[0],cents:246326}],'17'));assert.equal(high.amountCents,41875);assert.equal(high.minimumApplied,false);assert.ok(!high.description.includes('minimumvergoeding'));
- assert.throws(()=>core.prepareRevenueInvoice({...report,metadata:{currency:'USD'}},cut),/euro/);
+ const draft=invoice(singleReport,'17');
+ assert.equal(draft.amountCents,25000);assert.equal(draft.cutCents,24326);assert.equal(draft.minimumApplied,true);
+ assert.match(draft.description,/01-10-2026 t\/m 31-10-2026/);assert.match(draft.description,/minimumvergoeding €250,00 per maand/);
+ const high=invoice({...singleReport,rows:[{...singleReport.rows[0],cents:246326}]},'17');
+ assert.equal(high.amountCents,41875);assert.equal(high.minimumApplied,false);assert.ok(!high.description.includes('minimumvergoeding'));
+ assert.throws(()=>invoice({...singleReport,metadata:{currency:'USD'}}),/euro/);
+});
+test('only full months that ended before the oldest response can be invoiced',()=>{
+ const calendar=(start,end,asOf=singleReport.fetchedAt)=>core.completedRevenueMonths(start,end,'Europe/Amsterdam',asOf);
+ assert.deepEqual(calendar('2023-12-01','2024-02-29'),[
+   {start:'2023-12-01',end:'2023-12-31'},{start:'2024-01-01',end:'2024-01-31'},{start:'2024-02-01',end:'2024-02-29'}
+ ]);
+ assert.equal(calendar('2026-10-01','2026-10-31','2026-10-31T22:59:59Z').length,0);
+ assert.equal(calendar('2026-10-01','2026-10-31','2026-10-31T23:00:00Z').length,1);
+ for(const [start,end] of [['2026-10-15','2026-11-10'],['2026-10-02','2026-10-31'],['2026-10-01','2026-10-30'],['2026-12-01','2026-12-31']]){
+   assert.throws(()=>invoice({...singleReport,start,end}),/kalendermaanden/);
+ }
+});
+function multiReport(first,second){
+ const months=[{start:'2026-10-01',end:'2026-10-31',rows:first},{start:'2026-11-01',end:'2026-11-30',rows:second}];
+ return {...singleReport,months,end:months[1].end,rows:core.mergeRevenue([first,second])};
+}
+test('invoice uses rounded monthly commissions and applies each monthly floor independently',()=>{
+ const flow=cents=>({id:'c',type:'flow',name:'Winkelmand',cents,orders:1});
+ const report=multiReport([flow(100000)],[flow(100000)]);
+ const draft=invoice(report);
+ assert.equal(draft.cutCents,38000);assert.equal(draft.amountCents,50000);
+ assert.deepEqual(draft.months.map(m=>m.amountCents),[25000,25000]);
+ assert.equal(invoice(multiReport([flow(100000)],[flow(200000)])).amountCents,63000);
+ assert.equal(invoice(multiReport([flow(200003)],[flow(200003)])).amountCents,76002);
+ assert.equal(invoice(multiReport([],[flow(200000)])).amountCents,63000);
+ assert.equal(invoice(multiReport([flow(200000)],[flow(200000)]),'17').amountCents,68000);
+ assert.throws(()=>invoice({...report,months:undefined}),/per maand/);
+ assert.throws(()=>invoice({...report,months:[report.months[0],report.months[0]]}),/sluiten niet aan/);
+ assert.throws(()=>invoice({...report,rows:[flow(100000)]}),/komen niet overeen/);
+ assert.throws(()=>invoice(multiReport([flow(60000000)],[flow(60000000)]),'100'),/totale notabedrag/);
+ const csv=core.revenueCsv(report,report.rows,core.calculateRevenueCut(report.rows,'19'),draft);
+ assert.match(csv,/"2026-10";"1000,00";"190,00";"Ja";"250,00"/);
+ assert.match(csv,/"Notatotaal";"";"";"";"500,00"/);
+});
+test('monthly billing follows all filters and distinguishes no revenue from an empty choice',()=>{
+ const campaign={...singleReport.rows[0],cents:200000};
+ const flow={...campaign,type:'flow',cents:10000};
+ const welcome={...flow,id:'welcome',cents:300000};
+ const report=multiReport([campaign,flow,welcome],[campaign,flow,welcome]);
+ const campaignsOnly={...fullSelection,flows:false};
+ const flowsOnly={...fullSelection,campaigns:false};
+ assert.equal(invoice(report,'19',fullSelection,'custom',['campaign:c']).amountCents,76000);
+ assert.equal(invoice(report,'19',{...fullSelection,welcome:false}).amountCents,79800);
+ assert.equal(invoice(report,'19',{...fullSelection,excluded:['flow:welcome']}).amountCents,79800);
+ for(const [selection,scope] of [[campaignsOnly,'flow'],[flowsOnly,'campaign'],[fullSelection,'custom'],[{...fullSelection,excluded:['campaign:c','flow:c','flow:welcome']},'selection']]){
+   assert.throws(()=>invoice(report,'19',selection,scope),/selectie/);
+ }
+ assert.throws(()=>invoice(multiReport([flow],[welcome]),'19',{...fullSelection,welcome:false}),/selectie/);
+ assert.throws(()=>invoice({...singleReport,rows:[]},'19',campaignsOnly),/selectie/);
+ assert.equal(invoice({...singleReport,rows:[]}).amountCents,25000);
+ assert.equal(invoice({...singleReport,rows:[{...campaign,cents:0,orders:0}]}).amountCents,25000);
+});
+test('rates default to 19% or an agreed 17% and valid local choices are isolated by account',async()=>{
+ const {accountRate,readRate,rememberRate}=await module('src/revenue/rate.ts');
+ assert.equal((await accountRate('another-shop')).basisPoints,1900);
+ await assert.rejects(accountRate(''),/account ontbreekt/);
+ const data=new Map();
+ const previous=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+ try {
+   Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:key=>data.get(key),setItem:(key,value)=>data.set(key,value)}});
+   assert.equal(readRate('new'),'19');assert.equal(readRate('existing',1700),'17');
+   assert.equal(rememberRate('existing','17,50'),true);assert.equal(readRate('existing',1700),'17,50');
+   assert.equal(readRate('new'),'19');
+   assert.equal(rememberRate('existing','109'),false);assert.equal(readRate('existing',1700),'17,50');
+   assert.deepEqual([...data.values()],['17,50']);
+   data.set([...data.keys()][0],'invalid');
+   assert.equal(readRate('existing',1700),'17');
+   delete globalThis.localStorage;
+   assert.equal(readRate('existing',1700),'17');assert.equal(rememberRate('existing','19'),false);
+ } finally {if(previous)Object.defineProperty(globalThis,'localStorage',previous);else delete globalThis.localStorage;}
 });

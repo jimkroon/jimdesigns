@@ -322,3 +322,10 @@ form>.back-link{margin:12px}
   .ledger-heading h2{font-size:21px}
 }
 @media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important}}
+
+[data-older]{display:flex;margin:24px auto 0}
+[data-inbox-count]{color:var(--muted);font-size:14px}
+[data-inbox] .request-item{scroll-margin-block-start:110px}
+[data-inbox] .request-item:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.draft-back{margin-bottom:20px}
+[data-discard]{margin-top:12px}

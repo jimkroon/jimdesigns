@@ -147,3 +147,25 @@ test('Verified accounts have separate workspaces, invoice designs and backups',a
     await assertFails(openSession(workspace(authDb,userFor('unverified')),userFor('unverified')));
   }
 });
+test('Inbox counts the entire collection and pages reliably across equal timestamps',async()=>{
+  const {loadInbox,markRequest,workspace}=await import('../src/repository.mjs');
+  await environment.withSecurityRulesDisabled(async context=>{
+    const ref=context.firestore(),batch=writeBatch(ref);
+    const created_at=Timestamp.now();
+    for(let n=0;n<132;n++){
+      batch.set(doc(ref,'contact_requests',String(n)),{created_at,status:'new'});
+    }
+    await batch.commit();
+  });
+  const start=await loadInbox(db);
+  assert.equal(start.unreadCount,132);
+  assert.equal(start.requests.length,100);
+  assert.ok(start.requestCursor);
+  await markRequest(db,start.requests[0].id,'read');
+  const end=await loadInbox(db,start.requestCursor);
+  assert.equal(end.unreadCount,131);
+  assert.equal(end.requests.length,32);
+  assert.equal(new Set([...start.requests,...end.requests].map(r=>r.id)).size,132);
+  assert.equal(end.requestCursor,null);
+  assert.deepEqual(await loadInbox(workspace(db,{uid:'other'})),{requests:[],requestCursor:null,unreadCount:0});
+});

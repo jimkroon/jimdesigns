@@ -92,7 +92,8 @@ class Scan(HTMLParser):
             self.in_schema = False
 
 
-files = [*root.glob('*.html'), *concepts.rglob('*.html'), *studio.rglob('*.html')]
+demo_mails = {*root.joinpath('template-studio').rglob('emails/*.html'), *root.joinpath('emails').rglob('*.html')}
+files = [*root.glob('*.html'), *concepts.rglob('*.html'), *studio.rglob('*.html'), *demo_mails]
 pages = {file: Scan(file) for file in files}
 home = pages[root / 'index.html']
 service = pages[root / 'emailmarketing.html']
@@ -110,6 +111,16 @@ for page, url in ((home, origin + '/'), (service, origin + route), (logo_page, o
     if page in (service, logo_page):
         assert graph['Service']['url'] == graph['BreadcrumbList']['itemListElement'][-1]['item'] == url
         assert graph['WebPage']['mainEntity']['@id'] == graph['Service']['@id'] == url + '#service'
+share_pages = ['index', 'website-laten-maken', 'webshop-laten-maken', 'portfolio', 'templates',
+               'grafisch-ontwerp', 'emailmarketing', 'logodesign']
+share_cards = set()
+for name in share_pages:
+    page = pages[root / f'{name}.html']
+    image = page.meta['og:image']
+    assert image.startswith(origin + '/') and image == page.meta['twitter:image'], name
+    assert image not in share_cards, f'Shared preview was reused on {name}'
+    share_cards.add(image)
+    page.refs.append(image)
 assert 'emailmarketing' in re.sub(r'[\s-]', '', service.h1[0].lower()), service.h1
 for page, anchors in (
     (home, 'main het-werk inbox grafisch-werk diensten over vragen contact motion-navigation '
@@ -137,6 +148,24 @@ login = Scan(root / 'notas/index.html')
 assert 'noindex' in login.meta.get('robots', '') and 'login-form' in login.ids
 for asset in ('notas/firebase.js', 'notas/firebase.css'):
     assert '/' + asset + '?v=' + version(asset) in login.refs, asset
+
+# A deploy must contain both lazy modules and all their shared ESM dependencies.
+entry = root / 'notas/firebase.js'
+script = entry.read_text()
+for module in ('mount', 'pdf'):
+    assert re.search(r'import\("\./chunks/' + module + r'-[A-Z0-9]+\.js"\)', script), module
+visited, pending = set(), [entry]
+while pending:
+    module = pending.pop()
+    if module in visited:
+        continue
+    visited.add(module)
+    for dependency in re.findall(r'"(\./(?:chunks/)?[\w-]+\.js)"', module.read_text()):
+        chunk = module.parent / dependency
+        assert chunk.is_file(), (module, chunk)
+        pending.append(chunk)
+assert set((root / 'notas/chunks').glob('*.js')) == visited - {entry}
+assert 'synthetic-emulator-key' not in script and 'demo-jimdesigns' not in script
 
 form_markup = re.search(r'<form [^>]*id="contact-form".*?</form>', home.text, re.S).group()
 for file in contact_pages:
@@ -199,6 +228,13 @@ projects, _ = json.JSONDecoder().raw_decode(catalog.split('const projects =', 1)
 assert len({design['url'] for design in designs.values()}) >= 9
 for slug, design in designs.items():
     service.refs.extend([design['url'], f'/mailstudio/beeld/{slug}.jpg'])
+reader = pages[root / 'templates.html']
+assert any(urlsplit(url).path == '/mailstudio/portfolio.js' for url in reader.refs)
+assert 'sandbox="allow-same-origin"' in reader.text
+archive, _ = json.JSONDecoder().raw_decode((root / 'collection.js').read_text().split('window.COLLECTION =', 1)[1].lstrip())
+for mail in archive:
+    assert root / 'emails' / (mail['id'] + '.html') in demo_mails
+    assert (root / 'previews' / (mail['id'] + '-cover.webp')).is_file()
 project_slugs = {project[0] for project in projects}
 for slug in project_slugs:
     service.refs.append(f'/mailstudio/sites/{slug}.html')
@@ -234,7 +270,7 @@ for slug in ('sjees', 'snuit', 'spant'):
 
 # Resolve root-relative URLs, deep links, and local CSS assets just as a browser would.
 references = {path: page.refs for path, page in pages.items()}
-fragment_targets = {path for path, page in pages.items() if path in contact_pages or studio in path.parents}
+fragment_targets = {path for path, page in pages.items() if path in contact_pages or path in demo_mails or studio in path.parents}
 for folder in (concepts, studio, root / 'studio'):
     for path in folder.rglob('*.css'):
         references[path] = re.findall(r'url\(["\']?([^"\')]+)', path.read_text())
@@ -263,4 +299,4 @@ assert 'Eigen ontwerpconcepten' in pages[root / 'portfolio.html'].text
 assert '/firebase/contact.js' in (root / 'contact.js').read_text()
 for pattern in ('*.php', '*.sqlite*', '*.db'):
     assert not any(root.rglob(pattern)), pattern
-print(f'Validated routing, private login, SEO, previews, prices, seven concepts, {len(contact_pages)} contact forms, Firebase runtime and {checks} local references.')
+print(f'Validated routing, private login, SEO, previews, prices, seven concepts, {len(contact_pages)} contact forms, {len(demo_mails)} demo mails, Firebase runtime and {checks} local references.')

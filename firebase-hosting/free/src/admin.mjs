@@ -1,22 +1,47 @@
-import {mountRevenue} from './revenue/mount.tsx';
 import {onAuthStateChanged,createUserWithEmailAndPassword,sendEmailVerification,signInWithEmailAndPassword,signOut,EmailAuthProvider,reauthenticateWithCredential,updatePassword} from 'firebase/auth';
-import {connect,foreground} from './firebase.mjs';
+import {getToken} from 'firebase/app-check';
+import {connect,foreground,development,appCheck} from './firebase.mjs';
 import {OWNER,money,numberLabel,dateLabel,today,requestKey,discountedAmount,invoiceTotals,percentLabel,errorMessage} from './core.mjs';
 import {prepareLogo} from './nota-logo.mjs';
 import {accents,fonts,defaultDesign} from './nota-design.mjs';
-import {findInvoice,initializeWorkspace,workspace,saveDesign,openSession,load,createInvoice,saveCustomer,saveSeller,markRequest,exportBackup,historicalPdf} from './repository.mjs';
+import {findInvoice,initializeWorkspace,workspace,saveWork,saveDesign,openSession,load,loadInbox,createInvoice,saveCustomer,saveSeller,markRequest,exportBackup,historicalPdf} from './repository.mjs';
 import {workEntry,workDescription,hoursLabel} from './hours.mjs';
-import {saveWork} from './repository.mjs';
-import {invoicePdf} from './pdf.mjs';
 import {invoiceBrand} from './invoice-brand.mjs';
 await foreground();
 const {auth,db:rootDb}=connect('dashboard');
 let db=null;
 const isOwner=()=>auth.currentUser?.uid===OWNER;
 const app=document.querySelector('#app'),login=document.querySelector('#login'),initial=document.querySelector('#initial-status');
+// Drafts stay in this document and are never written to browser storage or Firestore.
+const drafts=new Map();
 let revenueInvoiceDraft=null;
+let lastDraft=null;
+function rememberDraft(form){
+  const key=form.dataset.draft;
+  lastDraft=key;
+  drafts.set(key,{requestKey:form.dataset.key,values:formData(form),search:location.search});
+}
+function restoreDraft(form){
+  const draft=drafts.get(form.dataset.draft);
+  if(!draft)return;
+  lastDraft=form.dataset.draft;
+  form.dataset.key=draft.requestKey;
+  for(const [name,value] of Object.entries(draft.values)){
+    const field=form.elements.namedItem(name);
+    if(field&&!field.readOnly&&field.type!=='hidden')field.value=value;
+  }
+  updateInvoicePreview(form);
+}
+function clearDraft(key){
+  drafts.delete(key);
+  if(key==='omzet')revenueInvoiceDraft=null;
+  if(lastDraft===key)lastDraft=null;
+}
+window.addEventListener('beforeunload',event=>{
+  if(drafts.size&&user){event.preventDefault();event.returnValue=true;}
+});
 let releaseRevenue=()=>{};
-let user=null,state=null,busy=false,draftKey=requestKey(),lastActivity=Date.now(),lastHeartbeat=0,authenticatedAt=0;
+let user=null,state=null,busy=false,lastActivity=Date.now(),lastHeartbeat=0,authenticatedAt=0;
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const paths={menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',overview:'<rect x="3" y="3" width="8" height="18" rx="2"/><rect x="15" y="3" width="6" height="7" rx="1"/><rect x="15" y="14" width="6" height="7" rx="1"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',chart:'<path d="M3 3v18h18M7 16l4-5 4 2 5-8"/>',plus:'<path d="M12 5v14M5 12h14"/>',file:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',people:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M21 20v-2a6 6 0 0 0-3-5"/>',settings:'<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4"/>',logout:'<path d="M9 5H4v14h5M10 12h10m-4-4 4 4-4 4"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>'};
 const icon=name=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]||paths.file}</svg>`;
@@ -24,8 +49,8 @@ const brand=`<a class="brand" href="/"><img src="/assets/jimdesigns-logo.svg" wi
 const partyLines=person=>['name','company','address','city'].filter(key=>person?.[key]).map(key=>`<span>${escape(person[key])}</span>`).join('');
 const formData=form=>Object.fromEntries(new FormData(form));
 function route(){const params=new URLSearchParams(location.search);return {page:params.has('backup')?'settings':['new','history','customers','settings','uren',...(isOwner()?['requests','omzet']:[])].includes(params.get('page'))?params.get('page'):'overview',view:Number(params.get('view')||params.get('pdf'))||null,edit:Number(params.get('edit'))||null};}
-function navigate(search=''){history.pushState(null,'',location.pathname+search);render();document.querySelector('.workspace-heading h1')?.focus();if(route().page==='requests')refresh().catch(error=>notice(errorMessage(error),true));}
-function notice(message,error=false){const element=app.querySelector('[data-status]');if(!element)return;element.textContent=message;element.className='notice '+(error?'error':'success');element.hidden=false;element.focus();}
+function navigate(search=''){history.pushState(null,'',location.pathname+search);render();document.querySelector('.workspace-heading h1')?.focus();if(route().page==='requests')updateInbox(false);}
+function notice(message,error=false){const element=app.querySelector('.notice[data-status]');if(!element)return;element.textContent=message;element.className='notice '+(error?'error':'success');element.hidden=false;element.focus();}
 function loginNotice(message){const element=document.querySelector('#login-status');element.textContent=message;element.hidden=false;element.focus();}
 function paper(invoice,preview=false){
   const totals=invoiceTotals(invoice),valid=!preview||invoice.valid_amount;
@@ -107,41 +132,105 @@ function hoursPage(){
     <p>Totaal <strong data-work-total aria-live="polite">—</strong></p><button type="submit" class="primary">Uren opslaan</button></form>
     <section><h2>Geregistreerde uren</h2><p>${hoursLabel(entries.reduce((sum,e)=>sum+e.hour_units,0))} in totaal</p>${rows||'<p>Je hebt nog geen uren opgeslagen.</p>'}</section></div>`;
 }
+const monthLabel=new Intl.DateTimeFormat('nl-NL',{month:'long',year:'numeric',timeZone:'UTC'});
 function newInvoice(){
   if(!state.customers.length)return '<div class="empty-state"><h2>Voeg eerst een klant toe.</h2><p>Daarna kun je een genummerde nota maken.</p><a class="primary" href="?page=customers">Klant toevoegen</a></div>';
   if(!state.seller.iban)return '<div class="empty-state"><h2>Wie stuurt de nota?</h2><p>Vul je afzendergegevens en IBAN in voor je eerste nota.</p><a class="primary" href="?page=settings">Afzender instellen</a></div>';
   const fromRevenue=isOwner()&&new URLSearchParams(location.search).get('from')==='omzet';
   const source=fromRevenue?revenueInvoiceDraft:null;
+  if(fromRevenue&&!source)return '<p class="notice error">Dit omzetconcept is niet meer beschikbaar. <a class="inline-link" href="?page=omzet">Terug naar E-mailomzet</a></p>';
   const workId=new URLSearchParams(location.search).get('work');
+  const draft=fromRevenue?'omzet':workId?'work-'+workId:'manual';
   const work=workId?state.hours.entries.find(e=>e.id===workId):null;
   if(workId && (!work || work.invoice_number || source)) return '<p>Deze uren zijn niet meer beschikbaar voor een nieuwe nota. <a href="?page=uren">Bekijk uren</a></p>';
   const customer=work?state.customers.find(c=>c.id===work.customer_id):source?{name:'Kies een klant',company:'',address:'',city:''}:state.customers[0];
   const date=state.sequence.latest_date>today()?state.sequence.latest_date:today();
   const description=work?workDescription(work):source?source.description:isOwner()?'E-mailmarketing':'';
   const amount=work?(work.amount_cents/100).toFixed(2).replace('.',','):source?(source.amountCents/100).toFixed(2).replace('.',','):'';
-  const sourceNote=source?`<section class="revenue-invoice-source" aria-label="Nota vanuit e-mailomzet"><h2>Vanuit jouw cut</h2><p>${escape((source.basisPoints/100).toLocaleString('nl-NL'))}% van ${escape(money(source.baseCents))} = ${escape(money(source.cutCents))}.${source.minimumApplied?' Voor deze nota geldt de minimumvergoeding van €250.':''}</p><p>Kies de juiste klant en datum. Het bedrag komt uit je omzetselectie.</p></section>`:fromRevenue?'<p class="notice error">Dit cut-voorbeeld is niet meer beschikbaar. Ga terug naar E-mailomzet en zet je nota opnieuw klaar.</p>':'';
+  const sourceNote=source?`<section class="revenue-invoice-source" aria-label="Nota vanuit e-mailomzet">
+    <h2>Vergoeding voor e-mailmarketing</h2>
+    <p>${percentLabel(source.basisPoints)} over ${money(source.baseCents)} e-mailomzet, met een minimum van €250 per maand.</p>
+    ${source.months.map(month=>`<p>${monthLabel.format(new Date(month.start))} · ${money(month.baseCents)} omzet · ${money(month.amountCents)} vergoeding${month.minimumApplied?' (minimum)':''}</p>`).join('')}
+    <p><strong>Totaal ${money(source.amountCents)}</strong></p>
+  </section>`:'';
   const discountFields=source?'<input type="hidden" name="discount_percent" value="0">':`<div class="field"><label for="discount">Korting <span>(optioneel)</span></label><div class="percent-field"><input id="discount" name="discount_percent" inputmode="decimal" value="0" maxlength="8" autocomplete="off" aria-describedby="discount-hint discount-error"><span aria-hidden="true">%</span></div><small id="discount-hint" class="form-note">Van 0 tot 100%. De korting en het eindbedrag staan op de nota.</small><small id="discount-error" class="field-error" aria-live="polite" hidden></small></div>`;
-  return `${sourceNote}<div class="create-layout"><form data-form="invoice" id="invoice-form">${work?`<input type="hidden" name="work_id" value="${escape(work.id)}">`:(source?'':'<a class="inline-link" href="?page=uren">Nota maken op basis van gewerkte uren</a>')}<div class="form-section"><h2>Voor wie is de nota?</h2><div class="field"><label for="customer">Klant</label><select id="customer" name="customer_id" required>${source?'<option value="" selected>Kies een klant</option>':''}${(work?[customer]:state.customers).map(c=>`<option value="${c.id}">${escape(c.name)}</option>`).join('')}</select><div class="customer-summary" id="customer-summary">${partyLines(customer)}</div><a class="inline-link" href="?page=customers">Klant toevoegen of aanpassen</a></div></div><div class="form-section"><h2>Wat komt er op de nota?</h2><div class="field"><label for="amount">${source?'Bedrag vanuit je cut':'Bedrag vóór korting'}</label><div class="amount-field"><span>€</span><input id="amount" name="amount" inputmode="decimal" required placeholder="300,00" value="${amount}" ${work?'readonly':''} ${source?'readonly aria-describedby="revenue-amount-hint"':''} maxlength="20" autocomplete="off"></div>${source?'<small id="revenue-amount-hint">Je cut met een minimum van €250. Pas je omzetselectie aan om dit bedrag opnieuw te berekenen.</small>':''}</div>${discountFields}<div class="field"><label for="description">Omschrijving</label><input id="description" name="description" value="${escape(description)}" maxlength="180" required></div><div class="field"><label for="date">Datum</label><input id="date" name="date" type="date" value="${date}" min="${state.sequence.latest_date}" max="2100-12-31" required></div></div><button class="primary full" type="submit">Nota opslaan ${icon('plus')}</button><p class="form-note">Nummer ${numberLabel(state.sequence.next_number)} wordt pas definitief na het opslaan. Controleer het voorbeeld.</p></form><div class="preview-region" id="draft-preview">${paper({number:state.sequence.next_number,customer,seller:state.seller,description,amount_cents:work?.amount_cents||source?.amountCents||0,valid_amount:!!(source||work),date},true)}</div></div>`;
+  return `${sourceNote}<div class="create-layout"><form data-form="invoice" id="invoice-form" data-draft="${escape(draft)}" data-key="${requestKey()}">${work?`<input type="hidden" name="work_id" value="${escape(work.id)}">`:(source?'':'<a class="inline-link" href="?page=uren">Nota maken op basis van gewerkte uren</a>')}<div class="form-section"><h2>Voor wie is de nota?</h2><div class="field"><label for="customer">Klant</label><select id="customer" name="customer_id" required>${source?'<option value="" selected>Kies een klant</option>':''}${(work?[customer]:state.customers).map(c=>`<option value="${c.id}">${escape(c.name)}</option>`).join('')}</select><div class="customer-summary" id="customer-summary">${partyLines(customer)}</div><a class="inline-link" href="?page=customers">Klant toevoegen of aanpassen</a></div></div><div class="form-section"><h2>Wat komt er op de nota?</h2><div class="field"><label for="amount">${source?'Vergoeding':'Bedrag vóór korting'}</label><div class="amount-field"><span>€</span><input id="amount" name="amount" inputmode="decimal" required placeholder="300,00" value="${amount}" ${work?'readonly':''} ${source?'readonly aria-describedby="revenue-amount-hint"':''} maxlength="20" autocomplete="off"></div>${source?'<small id="revenue-amount-hint">Pas de selectie bij E-mailomzet aan om de vergoeding opnieuw te berekenen.</small>':''}</div>${discountFields}<div class="field"><label for="description">Omschrijving</label><input id="description" name="description" value="${escape(description)}" maxlength="180" required></div><div class="field"><label for="date">Datum</label><input id="date" name="date" type="date" value="${date}" min="${state.sequence.latest_date}" max="2100-12-31" required></div></div><button class="primary full" type="submit">Nota opslaan ${icon('plus')}</button><p class="form-note">Nummer ${numberLabel(state.sequence.next_number)} wordt pas definitief na het opslaan. Je concept blijft bewaard zolang je in dit tabblad in het dashboard werkt.</p><button class="inline-link" type="button" data-discard hidden>Concept wissen</button></form><div class="preview-region" id="draft-preview">${paper({number:state.sequence.next_number,customer,seller:state.seller,description,amount_cents:work?.amount_cents||source?.amountCents||0,valid_amount:!!(source||work),date},true)}</div></div>`;
 }
 function historyPage(){return `<div class="list-toolbar"><p>${state.invoices.length===200?'De 200 meest recente nota’s':state.invoices.length+' opgeslagen nota’s'}</p><a class="primary" href="?page=new">${icon('plus')} Nieuwe nota</a></div>${state.invoices.length?`<div class="invoice-list"><div class="list-head"><span>Nota / klant</span><span>Datum</span><span>Bedrag</span><span>Download</span></div>${state.invoices.map(item=>`<div class="invoice-item"><a class="invoice-identity" href="?view=${item.number}"><span class="document-icon">${icon('file')}</span><span><strong>${numberLabel(item.number)} <span>${escape(item.customer.name)}</span></strong><small>${escape(item.description)}</small></span></a><time datetime="${item.date}">${escape(dateLabel(item.date))}</time><strong class="invoice-amount">${escape(money(item.amount_cents))}</strong><button class="download-link" type="button" data-download="${item.number}" aria-label="Download nota ${numberLabel(item.number)} als PDF">${icon('download')}<span>PDF</span></button></div>`).join('')}</div>`:'<p class="empty-state">Je hebt nog geen nota’s opgeslagen. Begin met een nieuwe nota.</p>'}<p class="archive-note">Bestaande nota’s behouden hun opgeslagen gegevens. Oorspronkelijke PDF’s zijn bewaard.</p>`;}
-function customerPage(edit){const person=state.customers.find(c=>c.id===edit);return `<div class="manage-layout"><div><h2>Opgeslagen klanten</h2><div class="customer-list">${state.customers.map(c=>`<a class="customer-card" href="?page=customers&edit=${c.id}"><strong>${escape(c.name)}</strong><div class="party">${partyLines({...c,name:''})}</div><span class="inline-link">Gegevens aanpassen</span></a>`).join('')}</div></div><form data-form="customer" data-id="${person?.id||''}"><h2>${person?'Klant aanpassen':'Nieuwe klant'}</h2>${partyFields(person)}<button class="primary" type="submit">Klant opslaan</button>${person?'<a class="back-link" href="?page=customers">Nieuwe klant toevoegen</a>':''}<p class="form-note">Bestaande nota’s behouden hun oorspronkelijke gegevens.</p></form></div>`;}
+function customerPage(edit){const draft=drafts.get(lastDraft);const person=state.customers.find(c=>c.id===edit);return `${draft?`<p class="draft-back"><a class="inline-link" href="${escape(draft.search)}">Terug naar conceptnota</a></p>`:''}<div class="manage-layout"><div><h2>Opgeslagen klanten</h2><div class="customer-list">${state.customers.map(c=>`<a class="customer-card" href="?page=customers&edit=${c.id}"><strong>${escape(c.name)}</strong><div class="party">${partyLines({...c,name:''})}</div><span class="inline-link">Gegevens aanpassen</span></a>`).join('')}</div></div><form data-form="customer" data-id="${person?.id||''}"><h2>${person?'Klant aanpassen':'Nieuwe klant'}</h2>${partyFields(person)}<button class="primary" type="submit">Klant opslaan</button>${person?'<a class="back-link" href="?page=customers">Nieuwe klant toevoegen</a>':''}<p class="form-note">Bestaande nota’s behouden hun oorspronkelijke gegevens.</p></form></div>`;}
 function designForm(){
   const design=state.design??defaultDesign;
   const colorNames={inkt:'Inkt',bos:'Bosgroen',klei:'Baksteen',marine:'Marineblauw'};
   return `<form data-form="design"><h2>Nota-ontwerp</h2><div class="design-sample" data-font="${escape(design.font)}" style="--nota-accent:${accents[design.accent]}"><div class="sample-brand"><img class="nota-logo" alt="" ${design.logo?`src="${escape(design.logo)}"`:'hidden'}><strong>${escape(state.seller.company||state.seller.name||'Je bedrijfsnaam')}</strong></div><span>Nota ${numberLabel(state.sequence.next_number)}</span></div><div class="field"><label for="nota-logo">Bedrijfslogo</label><input id="nota-logo" type="file" accept="image/png,image/jpeg" aria-describedby="logo-hint"><small id="logo-hint">PNG of JPG, maximaal 5 MB. Je logo komt op nieuwe nota’s en in de PDF.</small><input type="hidden" name="logo" value="${escape(design.logo||'')}"><button type="button" class="remove-logo" data-remove-logo ${design.logo?'':'hidden'}>Logo verwijderen</button></div><div class="field"><label for="accent">Accentkleur</label><select name="accent" id="accent">${Object.entries(colorNames).map(([key,name])=>`<option value="${key}" ${key===design.accent?'selected':''}>${name}</option>`).join('')}</select></div><div class="field"><label for="nota-font">Lettertype</label><select id="nota-font" name="font">${Object.entries(fonts).map(([key,name])=>`<option value="${key}" ${key===design.font?'selected':''}>${name}</option>`).join('')}</select></div><button class="primary" type="submit">Ontwerp opslaan</button></form>`;
 }
-function settingsPage(){return `<div class="manage-layout settings-grid"><form data-form="seller"><h2>Jouw gegevens</h2><p class="form-note">Deze gegevens komen op nieuwe nota’s.</p>${partyFields(state.seller,true)}<button class="primary" type="submit">Gegevens opslaan</button></form><div>${designForm()}<form data-form="password"><h2>Wachtwoord wijzigen</h2>${[['current_password','Huidig wachtwoord','current-password'],['password','Nieuw wachtwoord','new-password'],['confirmation','Herhaal nieuw wachtwoord','new-password']].map(([name,label,complete])=>`<div class="field"><label for="${name}">${label}</label><input id="${name}" name="${name}" type="password" autocomplete="${complete}" ${name==='current_password'?'':'minlength="12"'} maxlength="72" required></div>`).join('')}<button class="secondary" type="submit">Wachtwoord wijzigen</button><p class="form-note">Kies een lange zin van 12 tot 72 tekens.</p></form><section class="backup-section"><h2>Back-up van je administratie</h2><p>Download een kopie van je eigen administratie.</p><button class="secondary" type="button" data-backup>${icon('download')} Back-up downloaden</button></section></div></div>`;}
-function requestsPage(){return `<div class="list-toolbar"><button class="secondary" type="button" data-refresh>Vernieuwen</button></div><p>Aanvragen via je website verschijnen hier. Je antwoordt zelf per e-mail.</p>${state.requests.length?state.requests.map(item=>`<article class="request-item"><div class="request-header"><div><h2>${escape(item.name)}</h2><a class="inline-link" href="mailto:${escape(encodeURIComponent(item.email))}">${escape(item.email)}</a><small class="request-meta">${escape(item.created_at?.toDate?new Intl.DateTimeFormat('nl-NL',{dateStyle:'long',timeStyle:'short'}).format(item.created_at.toDate()):'Zojuist')}</small></div><span class="request-state">${{new:'Nieuw',read:'Gelezen',replied:'Beantwoord'}[item.status]||'Nieuw'}</span></div>${item.website?`<a class="inline-link" href="${escape(item.website)}" target="_blank" rel="noopener noreferrer">${escape(item.website)}</a>`:''}<p class="request-message">${escape(item.message)}</p><div class="actions"><a class="primary" href="mailto:${escape(encodeURIComponent(item.email))}?subject=${encodeURIComponent('Je aanvraag bij JimDesigns')}">Antwoorden per e-mail ${icon('mail')}</a><button class="secondary" type="button" data-request="${escape(item.id)}" data-status="${item.status==='new'?'read':'replied'}">${item.status==='new'?'Markeer als gelezen':'Markeer als beantwoord'}</button></div></article>`).join(''):'<div class="empty-state"><h2>Nog geen aanvragen.</h2><p>Nieuwe berichten uit het contactformulier komen hier binnen.</p></div>'}`;}
+function settingsPage(){return `<div class="manage-layout settings-grid"><form data-form="seller"><h2>Jouw gegevens</h2><p class="form-note">Deze gegevens komen op nieuwe nota’s.</p>${partyFields(state.seller,true)}<button class="primary" type="submit">Gegevens opslaan</button></form><div>${designForm()}<form data-form="password"><h2>Wachtwoord wijzigen</h2>${[['current_password','Huidig wachtwoord','current-password'],['password','Nieuw wachtwoord','new-password'],['confirmation','Herhaal nieuw wachtwoord','new-password']].map(([name,label,complete])=>`<div class="field"><label for="settings-${name}">${label}</label><input id="settings-${name}" name="${name}" type="password" autocomplete="${complete}" ${name==='current_password'?'':'minlength="12"'} maxlength="72" required></div>`).join('')}<button class="secondary" type="submit">Wachtwoord wijzigen</button><p class="form-note">Kies een lange zin van 12 tot 72 tekens.</p></form><section class="backup-section"><h2>Back-up van je administratie</h2><p>Download een kopie van je eigen administratie.</p><button class="secondary" type="button" data-backup>${icon('download')} Back-up downloaden</button></section></div></div>`;}
+const emptyInbox='<div class="empty-state"><h2>Nog geen aanvragen.</h2><p>Nieuwe berichten uit het contactformulier komen hier binnen.</p></div>';
+function requestRow(item){
+  return `<article class="request-item" tabindex="-1">
+    <div class="request-header">
+      <div><h2>${escape(item.name)}</h2><a class="inline-link" href="mailto:${escape(encodeURIComponent(item.email))}">${escape(item.email)}</a><small class="request-meta">${escape(item.created_at?.toDate?new Intl.DateTimeFormat('nl-NL',{dateStyle:'long',timeStyle:'short'}).format(item.created_at.toDate()):'Zojuist')}</small></div>
+      <span class="request-state" role="status">${{new:'Nieuw',read:'Gelezen',replied:'Beantwoord'}[item.status]||'Nieuw'}</span>
+    </div>
+    ${item.website?`<a class="inline-link" href="${escape(item.website)}" target="_blank" rel="noopener noreferrer">${escape(item.website)}</a>`:''}
+    <p class="request-message">${escape(item.message)}</p>
+    <div class="actions">
+      <a class="primary" href="mailto:${escape(encodeURIComponent(item.email))}?subject=${encodeURIComponent('Je aanvraag bij JimDesigns')}">Antwoorden per e-mail ${icon('mail')}</a>
+      <button class="secondary" type="button" ${item.status==='replied'?'hidden':''} data-request="${escape(item.id)}" data-status="${item.status==='new'?'read':'replied'}">${item.status==='new'?'Markeer als gelezen':'Markeer als beantwoord'}</button>
+    </div>
+  </article>`;
+}
+const inboxCount=()=>`${state.requests.length} ${state.requests.length===1?'aanvraag':'aanvragen'} in beeld · ${state.unreadCount} ongelezen in totaal`;
+function requestsPage(){
+  return `<div class="list-toolbar"><p data-inbox-count role="status">${inboxCount()}</p><button class="secondary" type="button" data-refresh>Vernieuwen</button></div>
+    <div data-inbox>${state.requests.map(requestRow).join('') || emptyInbox}</div>
+    <button class="secondary" type="button" data-older ${state.requestCursor?'':'hidden'}>Toon oudere aanvragen</button>`;
+}
+function updateInboxCount(){
+  const count=state.unreadCount;
+  const badge=app.querySelector('.unread');
+  if(badge){
+    badge.textContent=String(count);
+    badge.hidden=!count;
+    badge.setAttribute('aria-label',count+' nieuw');
+  }
+  const summary=app.querySelector('[data-inbox-count]');
+  if(summary)summary.textContent=inboxCount();
+}
+async function updateInbox(more,manual=false){
+  const list=app.querySelector('[data-inbox]');
+  if(!list||list.hasAttribute('aria-busy'))return;
+  const version=sessionVersion;
+  const older=app.querySelector('[data-older]');
+  const refreshButton=app.querySelector('[data-refresh]');
+  list.setAttribute('aria-busy','true');
+  older.disabled=refreshButton.disabled=true;
+  try{
+    const next=await loadInbox(db,more?state.requestCursor:null);
+    if(!currentSession(version)||!list.isConnected)return;
+    const start=more?state.requests.length:0;
+    state.requests=more?state.requests.concat(next.requests):next.requests;
+    state.requestCursor=next.requestCursor;
+    state.unreadCount=next.unreadCount;
+    if(!more)list.replaceChildren();
+    list.insertAdjacentHTML('beforeend',next.requests.map(requestRow).join(''));
+    if(!state.requests.length)list.innerHTML=emptyInbox;
+    older.hidden=!state.requestCursor;
+    updateInboxCount();
+    if(more)(list.children[start]||refreshButton).focus();
+    else if(manual)notice('Je aanvragen zijn bijgewerkt.');
+  }catch(error){if(currentSession(version)&&list.isConnected)notice(errorMessage(error),true);}
+  finally{list.removeAttribute('aria-busy');older.disabled=refreshButton.disabled=false;}
+}
 function savedPage(invoice){return `<div class="saved-layout"><div class="saved-actions"><span class="saved-mark">Opgeslagen</span><h2>${escape(invoice.customer.name)}</h2><p>${escape(invoice.description)}</p><p class="saved-price">${escape(money(invoice.amount_cents))}</p><button class="primary" type="button" data-download="${invoice.number}">${icon('download')} Download PDF</button><a class="secondary" href="?page=new">${icon('plus')} Nieuwe nota</a><a class="back-link" href="?page=history">Naar alle nota’s</a><small class="form-note">De opgeslagen nota blijft gelijk als je later gegevens aanpast.</small></div><div class="preview-region">${paper(invoice)}</div></div>`;}
 function render(){
   releaseRevenue(); releaseRevenue=()=>{};
   if(!state||!user)return;const {page,view,edit}=route();const invoice=view?(state.invoices.find(i=>i.number===view)||state.detail?.number===view&&state.detail):null;
   const titles={overview:'Werkoverzicht',uren:'Uren',omzet:'E-mailomzet',new:'Nieuwe nota',history:'Alle nota’s',customers:'Klanten',requests:'Aanvragen',settings:'Instellingen'};
-  const descriptions={overview:'',uren:'Registreer je werk per klant en maak een nota van je uren.',omzet:'Berfume · Inzicht in je campagnes en flows.',new:revenueInvoiceDraft&&new URLSearchParams(location.search).get('from')==='omzet'?'Kies je klant en datum. Controleer je nota.':'Controleer het voorbeeld voordat je de nota opslaat.',history:'Bekijk of download je opgeslagen nota’s.',customers:'Beheer de gegevens op je nota’s.',requests:'Berichten van je website.',settings:'Voor je nieuwe nota’s en je account.'};
+  const descriptions={overview:'',uren:'Registreer je werk per klant en maak een nota van je uren.',omzet:'Inzicht in je campagnes en flows in Klaviyo.',new:revenueInvoiceDraft&&new URLSearchParams(location.search).get('from')==='omzet'?'Kies je klant en datum. Controleer je nota.':'Controleer het voorbeeld voordat je de nota opslaat.',history:'Bekijk of download je opgeslagen nota’s.',customers:'Beheer de gegevens op je nota’s.',requests:'Berichten van je website.',settings:'Voor je nieuwe nota’s en je account.'};
   let content=view?(invoice?savedPage(invoice):'<p class="empty-state" data-detail-status>Nota laden…</p>'):({overview:overviewPage,uren:hoursPage,omzet:()=>'<div id="revenue-root"></div>',new:newInvoice,history:historyPage,customers:()=>customerPage(edit),requests:requestsPage,settings:settingsPage}[page])();
   const displayName=state.seller.name || user.email;
   const initials=displayName.trim().split(/\s+/).map(word=>word[0]).slice(0,2).join('').toUpperCase();
-  const count=state.requests.filter(r=>r.status==='new').length;
+  const count=state.unreadCount;
   const pages=[
     ['overview','Overzicht','overview'],['uren','Uren','clock'],['new','Nieuwe nota','plus'],
     ['history','Alle nota’s','file'],['customers','Klanten','people'],['requests','Inbox','mail'],
@@ -149,7 +238,7 @@ function render(){
   ];
   const links=pages.filter(([key])=>isOwner()||!['requests','omzet'].includes(key)).map(([key,label,symbol])=>{
     const current=(view?'history':page)===key;
-    const unread=key==='requests'&&count ? `<span class="unread" aria-label="${count} nieuw">${count}</span>` : '';
+    const unread=key==='requests' ? `<span class="unread" ${count?'':'hidden'} aria-label="${count} nieuw">${count}</span>` : '';
     return `<a href="${key==='overview'?'./':'?page='+key}" ${current?'aria-current="page"':''}>
       ${icon(symbol)}<span>${label}</span>${unread}
     </a>`;
@@ -187,8 +276,33 @@ function render(){
       if(found){state.detail=found;render();}else status.textContent='Deze nota is niet gevonden.';
     }).catch(error=>{if(status.isConnected)status.textContent=errorMessage(error);});
   }
-  if(page==='omzet'&&!view)releaseRevenue=mountRevenue(document.querySelector('#revenue-root'),user,draft=>{revenueInvoiceDraft=draft;draftKey=requestKey();navigate('?page=new&from=omzet');});
+  const invoiceForm=app.querySelector('#invoice-form');
+  if(invoiceForm)restoreDraft(invoiceForm);
+  if(page==='omzet'&&!view)showRevenue(app.querySelector('#revenue-root'));
   document.title=(invoice?'Nota '+numberLabel(invoice.number):titles[page])+' · JimDesigns';
+}
+async function showRevenue(root){
+  const version=sessionVersion;
+  root.innerHTML='<p role="status">E-mailomzet laden…</p>';
+  try{
+    const {mountRevenue}=await import('./revenue/mount.tsx');
+    if(!currentSession(version)||!root.isConnected)return;
+    const authorize=async()=>{
+      if(!currentSession(version)||!root.isConnected)throw new Error('Open E-mailomzet opnieuw.');
+      const headers={Authorization:'Bearer '+await user.getIdToken()};
+      if(!development)headers['X-Firebase-AppCheck']=(await getToken(appCheck,false)).token;
+      return headers;
+    };
+    releaseRevenue=mountRevenue(root,authorize,draft=>{
+      if(!currentSession(version)||!root.isConnected)return;
+      if(drafts.has('omzet')&&!confirm('Je hebt nog een concept vanuit E-mailomzet. Wil je dat vervangen?'))return;
+      clearDraft('omzet');
+      revenueInvoiceDraft=draft;
+      navigate('?page=new&from=omzet');
+    });
+  }catch{
+    if(currentSession(version)&&root.isConnected)root.innerHTML='<p role="alert">E-mailomzet kon niet worden geladen. <a class="inline-link" href="?page=omzet">Opnieuw proberen</a></p>';
+  }
 }
 async function refresh(){
   const ref=db, next=await load(ref);
@@ -296,7 +410,17 @@ app.addEventListener('submit',async event=>{
   const version=sessionVersion;
   const values=formData(form),button=form.querySelector('button[type="submit"]');busy=true;button.disabled=true;const previous=button.innerHTML;button.textContent='Opslaan…';
   try {
-    if(form.dataset.form==='invoice'){const invoice=await createInvoice(db,{...values,request_key:draftKey});if(!currentSession(version))return;await refresh();if(!currentSession(version))return;revenueInvoiceDraft=null;draftKey=requestKey();navigate('?view='+invoice.number);notice('Nota '+numberLabel(invoice.number)+' is opgeslagen.');}
+    if(form.dataset.form==='invoice'){
+      rememberDraft(form);
+      const invoice=await createInvoice(db,{...values,request_key:form.dataset.key});
+      if(!currentSession(version))return;
+      clearDraft(form.dataset.draft);
+      state.detail=invoice;
+      navigate('?view='+invoice.number);
+      try{await refresh();}
+      catch{if(currentSession(version))notice('Nota '+numberLabel(invoice.number)+' is opgeslagen. Vernieuw de pagina om de lijst bij te werken.',true);return;}
+      if(currentSession(version))notice('Nota '+numberLabel(invoice.number)+' is opgeslagen.');
+    }
     if(form.dataset.form==='work'){await saveWork(db,form.dataset.key,workEntry(values));await refresh();if(!currentSession(version))return;notice('Werkblok opgeslagen.');}
     if(form.dataset.form==='customer'){await saveCustomer(db,values,Number(form.dataset.id)||null);await refresh();if(!currentSession(version))return;navigate('?page=customers');notice('Klantgegevens opgeslagen. Bestaande nota’s blijven gelijk.');}
     if(form.dataset.form==='seller'){await saveSeller(db,values);await refresh();if(!currentSession(version))return;notice('Jouw gegevens zijn opgeslagen voor nieuwe nota’s.');}
@@ -350,7 +474,12 @@ app.addEventListener('input',event=>{
     catch{total.textContent='—';}
     return;
   }
-  const form=event.target.closest('#invoice-form');if(!form)return;const values=formData(form);
+  const form=event.target.closest('#invoice-form');
+  if(form){rememberDraft(form);updateInvoicePreview(form);}
+});
+function updateInvoicePreview(form){
+  form.querySelector('[data-discard]').hidden=false;
+  const values=formData(form);
   const discount=form.elements.discount_percent,error=document.querySelector('#discount-error');let totals={amount_cents:0},valid=false;
   discount.setCustomValidity('');discount.removeAttribute('aria-invalid');if(error){error.hidden=true;error.textContent='';}
   try{totals=discountedAmount(values.amount,values.discount_percent);valid=true;}
@@ -358,10 +487,19 @@ app.addEventListener('input',event=>{
   const customer=state.customers.find(c=>c.id===Number(values.customer_id))||{name:'Kies een klant',company:'',address:'',city:''};
   document.querySelector('#customer-summary').innerHTML=partyLines(customer);
   document.querySelector('#draft-preview').innerHTML=paper({number:state.sequence.next_number,customer,seller:state.seller,description:values.description,...totals,valid_amount:valid,date:/^\d{4}-\d{2}-\d{2}$/.test(values.date)?values.date:today()},true);
-});
+}
 app.addEventListener('click',async event=>{
   const button=event.target.closest('button'),link=event.target.closest('a');
-  if(link&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){const url=new URL(link.href);if(url.origin===location.origin&&url.pathname===location.pathname){event.preventDefault();navigate(url.search);return;}}
+  if(link&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){
+    const url=new URL(link.href);
+    if(url.origin===location.origin&&url.pathname===location.pathname){
+      event.preventDefault();
+      const form=link.closest('#invoice-form');
+      if(form&&url.searchParams.get('page')==='customers')rememberDraft(form);
+      navigate(url.search);
+      return;
+    }
+  }
   if(button?.matches('.menu-toggle')){
     button.setAttribute('aria-expanded',String(button.getAttribute('aria-expanded')!=='true'));
     return;
@@ -374,16 +512,45 @@ app.addEventListener('click',async event=>{
     form.querySelector('[type=submit]').disabled=false;
     return;
   }
-  if(button.hasAttribute('data-logout')){await signOut(auth);return;}
+  if(button.hasAttribute('data-logout')){
+    if(!drafts.size||confirm('Bij uitloggen vervallen je conceptnota’s. Wil je uitloggen?'))await signOut(auth);
+    return;
+  }
+  if(button.hasAttribute('data-discard')&&!busy){
+    if(confirm('Wil je deze conceptnota wissen?')){
+      const key=button.form.dataset.draft;
+      clearDraft(key);
+      if(key==='omzet')navigate('?page=omzet');
+      else render();
+    }
+    return;
+  }
   if(busy)return;
   const version=sessionVersion;
-  if(!button.hasAttribute('data-download')&&!button.hasAttribute('data-backup')&&!button.hasAttribute('data-request')&&!button.hasAttribute('data-refresh'))return;
+  if(button.matches('[data-refresh],[data-older]'))return updateInbox(button.hasAttribute('data-older'),true);
+  if(!button.matches('[data-download],[data-backup],[data-request]'))return;
+  if(button.dataset.request&&button.closest('[aria-busy]'))return;
   busy=true;button.disabled=true;
   try{
-    if(button.dataset.download){const number=Number(button.dataset.download);const invoice=state.invoices.find(i=>i.number===number)||(state.detail?.number===number&&state.detail);if(!invoice)throw new Error('Deze nota is niet beschikbaar.');const bytes=invoice.original_file?await historicalPdf(db,invoice.original_file):await invoicePdf(invoice);if(!currentSession(version))return;download(bytes,'application/pdf',(isOwner()?'JimDesigns-nota-':'Nota-')+numberLabel(invoice.number)+'.pdf');}
+    if(button.dataset.download){const number=Number(button.dataset.download);const invoice=state.invoices.find(i=>i.number===number)||(state.detail?.number===number&&state.detail);if(!invoice)throw new Error('Deze nota is niet beschikbaar.');const bytes=invoice.original_file?await historicalPdf(db,invoice.original_file):await (await import('./pdf.mjs')).invoicePdf(invoice);if(!currentSession(version))return;download(bytes,'application/pdf',(isOwner()?'JimDesigns-nota-':'Nota-')+numberLabel(invoice.number)+'.pdf');}
     if(button.hasAttribute('data-backup')){const backup=await exportBackup(db);if(!currentSession(version))return;download(JSON.stringify(backup,null,2),'application/json','JimDesigns-backup-'+today()+'.json');notice('Je administratie is gedownload. Bewaar het bestand privé.');}
-    if(button.hasAttribute('data-refresh')){await refresh();if(!currentSession(version))return;notice('Je aanvragen zijn bijgewerkt.');}
-    if(button.dataset.request){await markRequest(db,button.dataset.request,button.dataset.status);await refresh();if(!currentSession(version))return;notice('De aanvraag is bijgewerkt.');}
+    if(button.dataset.request){
+      const item=state.requests.find(r=>r.id===button.dataset.request);
+      if(!item)return;
+      const status=button.dataset.status;
+      await markRequest(db,item.id,status);
+      if(!currentSession(version)||!state.requests.includes(item))return;
+      if(item.status==='new')state.unreadCount=Math.max(0,state.unreadCount-1);
+      item.status=status;
+      updateInboxCount();
+      if(button.isConnected){
+        const row=button.closest('.request-item');
+        row.querySelector('.request-state').textContent=status==='read'?'Gelezen':'Beantwoord';
+        button.dataset.status='replied';
+        if(status==='read')button.textContent='Markeer als beantwoord';
+        else{button.remove();row.focus({preventScroll:true});}
+      }
+    }
   }catch(error){if(currentSession(version))notice(errorMessage(error),true);}finally{busy=false;if(button.isConnected)button.disabled=false;}
 });
 function closeMenu(event){
@@ -415,7 +582,7 @@ onAuthStateChanged(auth,async next=>{
   const wasSignedIn=Boolean(user);
   sessionVersion++;
   initial.hidden=!next || (next.uid!==OWNER && !next.emailVerified);
-  releaseRevenue();revenueInvoiceDraft=null;user=null;state=null;db=null;draftKey=requestKey();
+  releaseRevenue();releaseRevenue=()=>{};drafts.clear();lastDraft=null;revenueInvoiceDraft=null;user=null;state=null;db=null;
   app.hidden=true;app.innerHTML='';login.hidden=!initial.hidden;document.querySelector('.skip').href='#main';
   if(!next){
     if(wasSignedIn){

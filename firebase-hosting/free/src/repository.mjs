@@ -1,4 +1,4 @@
-import {collection,doc,getDoc,getDocs,runTransaction,serverTimestamp,setDoc,query,orderBy,limit,updateDoc} from 'firebase/firestore';
+import {collection,doc,getDoc,getDocs,runTransaction,serverTimestamp,setDoc,query,orderBy,limit,updateDoc,where,startAfter,getCountFromServer} from 'firebase/firestore';
 import {defaultDesign,notaDesign} from './nota-design.mjs';
 import {OWNER,invoiceInput,party} from './core.mjs';
 export function workspace(db,user) {
@@ -38,13 +38,28 @@ export async function saveWork(db,id,entry) {
     tx.set(doc(db,'settings','hourly_rate'),{rate_cents:entry.rate_cents});
   });
 }
+const requestPageSize=100;
+export async function loadInbox(db,cursor=null) {
+  if(scoped(db))return {requests:[],requestCursor:null,unreadCount:0};
+  const inbox=collection(db,'contact_requests');
+  const [page,unread]=await Promise.all([
+    getDocs(query(inbox,orderBy('created_at','desc'),...(cursor?[startAfter(cursor)]:[]),limit(requestPageSize+1))),
+    getCountFromServer(query(inbox,where('status','==','new')))
+  ]);
+  const docs=page.docs.slice(0,requestPageSize);
+  return {
+    requests:docs.map(d=>({...d.data(),id:d.id})),
+    requestCursor:page.size>requestPageSize?docs.at(-1):null,
+    unreadCount:unread.data().count
+  };
+}
 export async function load(db) {
-  const [customers,invoices,seller,sequence,requests,hours,design]=await Promise.all([
+  const [customers,invoices,seller,sequence,inbox,hours,design]=await Promise.all([
     getDocs(query(collection(db,'customers'),orderBy('id'))),getDocs(query(collection(db,'invoices'),orderBy('number','desc'),limit(200))),
-    getDoc(doc(db,'settings','seller')),getDoc(doc(db,'settings','sequence')),scoped(db)?{docs:[]}:getDocs(query(collection(db,'contact_requests'),orderBy('created_at','desc'),limit(100))),loadHours(db),getDoc(doc(db,'settings','design'))
+    getDoc(doc(db,'settings','seller')),getDoc(doc(db,'settings','sequence')),loadInbox(db),loadHours(db),getDoc(doc(db,'settings','design'))
   ]);
   if((!scoped(db)&&!seller.exists())||!sequence.exists())throw new Error('Je administratie wordt nog overgezet. Probeer het later opnieuw.');
-  return {design:design.data()??(scoped(db)?defaultDesign:null),hours,customers:customers.docs.map(d=>d.data()),invoices:invoices.docs.map(d=>d.data()),seller:seller.data()??emptySeller,sequence:sequence.data(),requests:requests.docs.map(d=>({id:d.id,...d.data()}))};
+  return {design:design.data()??(scoped(db)?defaultDesign:null),hours,customers:customers.docs.map(d=>d.data()),invoices:invoices.docs.map(d=>d.data()),seller:seller.data()??emptySeller,sequence:sequence.data(),...inbox};
 }
 export async function createInvoice(db,raw) {
   const input=invoiceInput(raw);
