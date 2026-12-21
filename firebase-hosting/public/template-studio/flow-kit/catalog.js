@@ -79,9 +79,24 @@ function follow(path){
     document.querySelector('#collectie').scrollIntoView();
   }else location.assign(path);
 }
+// Links that normally open a new tab must be ready before the first tap.
+const loading=canvas.querySelector('[data-mail-loading]');
+let loadingTimer;
+function loadPreview(url){
+  if(gallery){
+    clearTimeout(loadingTimer);
+    canvas.setAttribute('aria-busy','true');
+    loading.hidden=false;
+    loading.textContent='E-mail laden…';
+    loadingTimer=setTimeout(()=>{
+      loading.textContent='Het laden duurt even. Met ‘Volledige mail’ kun je het ontwerp apart openen.';
+    },10000);
+  }
+  frame.src=url;
+}
 frame.addEventListener('load',()=>{
   const doc=frame.contentDocument;
-  if(!gallery||!doc||!dialog.open)return;
+  if(!gallery||!doc||!dialog.open||doc.URL==='about:blank')return;
   // WebKit blocks even parent-supplied click handlers in a script-free frame.
   // Handle an ordinary link there via its finished same-origin navigation.
   const path=doc.location.pathname+doc.location.search+doc.location.hash;
@@ -100,12 +115,15 @@ frame.addEventListener('load',()=>{
       else follow(dest);
     });
   }
+  clearTimeout(loadingTimer);
+  loading.hidden=true;
+  canvas.removeAttribute('aria-busy');
 });
 window.addEventListener('pageshow',event=>{
-  if(event.persisted&&dialog.open&&frame.contentDocument?.URL!==frame.src)frame.src=active.url;
+  if(event.persisted&&dialog.open&&frame.contentDocument?.URL!==frame.src)loadPreview(active.url);
 });
-function openMail(m){if(!dialog.open)returnFocus=document.activeElement;active=m;document.querySelector('#preview-title').textContent=gallery?m.brandName:m.name;frame.src=m.url;document.querySelector('#separate').href=m.url;const note=document.querySelector('.context');note.replaceChildren(gallery?m.brandName+' · '+m.flow+'.':m.brandName+' / '+m.flow+' — '+m.goal);if(m.reference){const a=document.createElement('a');a.href=m.reference.url;a.target='_blank';a.rel='noopener';a.textContent=m.reference.name;note.append(gallery?' Inspiratie voor het ontwerp kwam van ':' Referentie: ',a,gallery?'.':'. '+m.reference.lesson);}document.querySelector('#mail-subject').textContent=(gallery?'':'Onderwerp: ')+m.subject;if(!dialog.open)dialog.showModal();dialog.scrollTop=0;scale();history.replaceState(null,'','#'+m.id)}
-document.querySelectorAll('.view').forEach(b=>b.onclick=()=>{width=Number(b.dataset.width);document.querySelectorAll('.view').forEach(el=>el.setAttribute('aria-pressed',el===b));scale()});document.querySelector('.close').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{if(dialog.open)return;frame.src='about:blank';if(location.hash==='#'+active?.id)history.replaceState(null,'',location.pathname+location.search);returnFocus?.focus({preventScroll:true})});dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});window.addEventListener('resize',scale);
+function openMail(m){if(!dialog.open)returnFocus=document.activeElement;active=m;document.querySelector('#preview-title').textContent=gallery?m.brandName:m.name;loadPreview(m.url);document.querySelector('#separate').href=m.url;const note=document.querySelector('.context');note.replaceChildren(gallery?m.brandName+' · '+m.flow+'.':m.brandName+' / '+m.flow+' — '+m.goal);if(m.reference){const a=document.createElement('a');a.href=m.reference.url;a.target='_blank';a.rel='noopener';a.textContent=m.reference.name;note.append(gallery?' Inspiratie voor het ontwerp kwam van ':' Referentie: ',a,gallery?'.':'. '+m.reference.lesson);}document.querySelector('#mail-subject').textContent=(gallery?'':'Onderwerp: ')+m.subject;if(!dialog.open)dialog.showModal();dialog.scrollTop=0;scale();history.replaceState(null,'','#'+m.id)}
+document.querySelectorAll('.view').forEach(b=>b.onclick=()=>{width=Number(b.dataset.width);document.querySelectorAll('.view').forEach(el=>el.setAttribute('aria-pressed',el===b));scale()});document.querySelector('.close').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{if(dialog.open)return;clearTimeout(loadingTimer);frame.src='about:blank';if(location.hash==='#'+active?.id)history.replaceState(null,'',location.pathname+location.search);returnFocus?.focus({preventScroll:true})});dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});window.addEventListener('resize',scale);
 function move(delta){
   const list=visible.includes(active)?visible:all;
   const ix=list.indexOf(active);

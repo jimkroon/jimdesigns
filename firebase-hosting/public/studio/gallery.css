@@ -90,3 +90,7 @@ dialog button:not(.close){border-radius:50px;color:inherit;background:transparen
   .card:hover .mail-title,dialog button:not(.close):hover{text-decoration:underline;text-underline-offset:.2em}
  }
 }
+
+.canvas[aria-busy=true]{position:relative;background:#eff6ff}
+.canvas[aria-busy=true] iframe{display:none}
+.canvas [data-mail-loading]:not([hidden]){position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#081d43;font-weight:650}
