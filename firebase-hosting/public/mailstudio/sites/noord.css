@@ -1,0 +1,77 @@
+:root{--ink:#131512;--paper:#f8f8f0;--green:#defb30;--edge:4.7vw;font-family:Archivo,sans-serif}
+.cover{background:var(--green);display:grid;grid-template-rows:auto 1fr auto;min-height:max(56vw,100svh)}
+nav{font-weight:680;gap:3vw;padding-block:1.55vw;background:var(--paper)}
+.brand{font-weight:900;font-variation-settings:"wdth" 111;letter-spacing:-.07em;font-size:clamp(26px,2.4vw,48px);gap:.22em;transform:skew(-7deg)}
+.brand svg{width:1.58em;transform:skew(7deg)}
+.cta{clip-path:polygon(0 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%);font-weight:720}
+.cta:focus-visible{clip-path:none}
+.stage{display:grid;align-items:center;position:relative;overflow:hidden}
+.message{padding:3.2vw var(--edge) 3vw}
+h1,h2,.shortcuts strong{font-family:Archivo,sans-serif;font-variation-settings:"wdth" 65;font-weight:900;text-transform:uppercase;letter-spacing:.002em;line-height:.83;transform:skew(-8deg);width:fit-content}
+h1{font-size:13.6vw;position:relative;z-index:1;margin-left:1.3vw}
+.message p{font-size:clamp(17px,1.56vw,40px);margin-top:2.6vw;font-weight:560;line-height:1.32;letter-spacing:-.035em}
+figure{position:absolute;inset:0 0 0 48%;clip-path:polygon(14% 0,100% 0,100% 100%,0 100%)}
+figure img{filter:grayscale(100%) contrast(122%);object-position:18% center}
+.stamp{position:absolute;top:3.1vw;right:var(--edge);width:11.2vw;transform:rotate(12deg)}
+.stamp text{font:900 21px Archivo,sans-serif;fill:var(--ink);letter-spacing:.025em}
+.shortcuts{background:var(--ink);color:var(--paper);display:grid;grid-template-columns:1.4fr repeat(3,1fr);align-items:center;padding:0 var(--edge)}
+.shortcuts strong{font-size:3.5vw;color:var(--green);letter-spacing:.005em}
+.shortcuts a{position:relative;gap:1.1vw;min-height:clamp(115px,10.5vw,220px);font-size:max(22px,2vw);font-weight:670;letter-spacing:-.038em}
+.shortcuts a:before{content:'';position:absolute;inset:25% auto 25% 0;width:1px;background:#ffffff45}
+.shortcuts svg{width:2.15em;color:var(--green);fill:none;stroke:currentColor;stroke-width:2.5;stroke-linejoin:round}
+#werkplaats,#service{display:grid;grid-template-columns:1fr 1fr;gap:6vw;padding:9vw var(--edge)}
+h2{font-size:7.3vw;margin-left:.08em}
+#werkplaats>div:first-child p,#service p{margin-block:2vw;max-width:31ch;font-size:max(18px,1.55vw)}
+.bar{display:flex;margin-bottom:1.7em;background:#e6e7dc}
+.bar button{flex:1;padding:.9em .2em;font-weight:660}
+.bar button[aria-pressed=true]{background:var(--ink);color:var(--green)}
+label,.vragen{font-weight:610}
+.vragen p:not(.selected){display:none}
+textarea,select{font:inherit;background:transparent;color:inherit;width:100%;padding:.9em;border:1px solid #13151280;margin:.6em 0 1.4em}
+textarea{min-height:7em}
+#service{background:var(--green);align-items:center}
+video{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
+footer{background:var(--ink);color:var(--paper)}
+dialog h2{font-size:clamp(27px,3vw,49px);letter-spacing:0;line-height:.95}
+@media(max-width:980px) and (min-width:761px){
+.cover{min-height:max(64vw,84svh)}
+.message p{max-width:36vw}
+.shortcuts a{font-size:2.2vw}
+}
+@media(max-width:760px){
+:root{--edge:5.5vw}
+nav{padding-block:3.7vw}
+.brand{font-size:6.25vw}
+nav .cta{font-size:clamp(13px,3.55vw,19px);padding:.8em 1.15em}
+.cover{min-height:max(175vw,100svh)}
+.stage{display:flex;flex-direction:column;align-items:stretch}
+.message{padding:7.5vw var(--edge) 1vw}
+h1{font-size:25vw;margin-left:3vw}
+.message p{margin-top:4.6vw;font-size:clamp(15px,4.2vw,24px)}
+figure{position:relative;inset:auto;flex:1;clip-path:polygon(0 14%,100% 0,100% 100%,0 100%);min-height:46vw;margin-top:3vw}
+figure img{position:absolute;inset:0;object-position:36% 50%}
+.stamp{width:23vw;top:7vw}
+.shortcuts{padding-block:6vw;grid-template-columns:repeat(3,1fr);row-gap:5vw}
+.shortcuts strong{grid-column:1/-1;font-size:8vw}
+.shortcuts a{flex-direction:column;font-size:clamp(16px,4.75vw,30px);gap:2vw}
+.shortcuts a{min-height:0}
+.shortcuts a:first-of-type:before{display:none}
+.shortcuts a:before{inset:5% auto 5% 0}
+#werkplaats,#service{grid-template-columns:1fr;gap:7vw;padding-block:15vw}
+#werkplaats>div:first-child p,#service p{margin-block:6vw 0}
+#service .cta{margin-top:7vw}
+h2{font-size:14vw}
+}
+@media(prefers-reduced-motion:no-preference){
+.stamp{animation:roll 32s linear infinite}
+@keyframes roll{to{transform:rotate(372deg)}}
+.shortcuts svg{transition:transform .48s var(--ease)}
+.shortcuts a:hover svg{transform:rotate(-25deg)}
+.shortcuts a:first-of-type:hover svg{transform:rotate(135deg)}
+.shortcuts a:hover{color:var(--green)}
+nav .cta:hover{background:var(--green);color:var(--ink)}
+}
+@media(max-width:355px){
+ nav{gap:7px}
+ nav .cta{font-size:12px}
+}

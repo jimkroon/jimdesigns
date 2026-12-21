@@ -11,7 +11,9 @@ npm run build --prefix firebase-hosting/free
 
 De GitHub-workflow publiceert alleen Hosting bij een wijziging op main. Firestore-regels en gegevens worden niet gepubliceerd door deze workflow. De verbinding gebruikt kortlevende GitHub OIDC-identiteit, beperkt tot deze repository en main. Geen private sleutel in repository of secrets.
 
-Websitepakketten: zakelijk vanaf €750; themawebshop vanaf €1.250; custom vanaf €2.000; Premium richtprijs €3.000. Website-portfolio: zes fictieve concepten, geen klantcases. De demo-aanvragen versturen niets. Foto/video-bronnen staan onder public/website-concepten/credits.html en provenance/.
+De vier vanafprijzen zijn €450 voor één pagina, €600 voor meerdere pagina’s, €750 voor Premium met een eigen ontwerp en €1.200 voor een Shopify-webshop op maat. Logodesign begint bij €125. De zeven websites in het portfolio zijn fictieve concepten. In die voorbeelden worden geen bestellingen verwerkt. De beeldbronnen staan in public/website-concepten/credits.html en provenance/.
+
+De JimDesigns-pagina’s gebruiken hetzelfde contactformulier. Bewerk bij wijzigingen het formulier op de homepage en neem dezelfde HTML binnen de form-tag over op de andere pagina’s. De releasecontrole vergelijkt de formulieren, de bestandsversies en de tarieven. De broncode voor opslag staat in free/src/contact.mjs. De redirect naar /bedankt volgt pas na opslag in Firestore. Test lokaal met de emulators en de ontwikkelbuild.
 
 Privénota’s, klantgegevens, oude migratiebestanden, wachtwoorden en back-ups horen niet in Git. Firebase-webconfiguratie is publiek; Auth, App Check en Firestore-regels beschermen de gegevens.
 

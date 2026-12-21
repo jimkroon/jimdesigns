@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Wandel door de tuinen van Tuinstudio Mos en beschrijf je eigen tuinplan. Fictief ontwerp van JimDesigns.">
+<meta name="robots" content="noindex"><title>Mos | Tuinontwerp | Ontwerp van JimDesigns</title>
+<link rel="stylesheet" href="basis.css"><link rel="stylesheet" href="mos.css">
+<script defer src="demo.js"></script><script defer src="mos.js"></script></head><body>
+<a class="skip" href="#idee">Beschrijf je tuinplan</a>
+<main id="start">
+<header>
+<nav aria-label="Tuinstudio"><a href="#start" class="brand" aria-label="Mos">
+<svg viewBox="0 0 52 54" aria-hidden="true"><g fill="currentColor"><path d="M26 50Q10 19 26 1Q42 19 26 50M22 51Q-2 42 1 11Q16 17 17 31Q17 40 22 51M30 51Q54 42 51 11Q36 17 35 31Q35 40 30 51"/></g></svg>Mos</a>
+<a href="#tuinen">Tuinen</a><a href="#aanpak">Onze aanpak</a><a href="#idee">Mijn tuinplan</a></nav>
+<section id="tuinen" data-select aria-label="Tuinen">
+<div class="intro"><h1>Ruimte om<br><em>te groeien.</em></h1>
+<p>Van het eerste tuinpad tot de laatste vaste plant. Tuinstudio Mos verzorgt het ontwerp, de aanleg en de beplanting van je tuin.</p>
+<a class="cta" href="#idee">Vertel over je tuin</a></div>
+<svg class="grass" viewBox="0 0 410 390" fill="none" stroke="currentColor" aria-hidden="true">
+<defs><g id="leaf"><path fill="currentColor" stroke="none" d="M0 0Q-8 -25 6 -46Q10 -16 0 0"/></g>
+<g id="stalk"><path d="M0 0Q5 -80 0 -162M0 -15L-30 -54M1 -40L25 -85M1 -80L-20 -117M1 -110L15 -142"/><use href="#leaf" transform="translate(-30 -54) rotate(-35)"/><use href="#leaf" transform="translate(25 -85) rotate(25)"/><use href="#leaf" transform="translate(-20 -117) rotate(-35) scale(.8)"/><use href="#leaf" transform="translate(15 -142) rotate(15) scale(.8)"/><use href="#leaf" transform="translate(0 -162) rotate(-8)"/></g></defs>
+<path stroke-width="1.7" d="M303 399Q213 291 226 141M265 391Q190 245 96 205M283 390Q249 312 316 184M254 390Q192 343 130 340M274 374Q280 335 285 324M239 246L231 271M197 291L201 298"/>
+<use href="#stalk" transform="translate(226 145) rotate(-14) scale(.71)"/><use href="#stalk" transform="translate(96 205) rotate(-45) scale(.58)"/>
+<use href="#stalk" transform="translate(316 186) rotate(20) scale(.61)"/><use href="#stalk" transform="translate(133 341) rotate(-72) scale(.66)"/>
+<use href="#stalk" transform="translate(237 271) rotate(-27) scale(.64)"/><use href="#stalk" transform="translate(239 246) rotate(19) scale(.48)"/><use href="#stalk" transform="translate(197 291) rotate(-60) scale(.62)"/><use href="#stalk" transform="translate(285 324) rotate(42) scale(.71)"/>
+</svg>
+<div class="gallery"><div class="arch">
+<img data-frame class="selected" src="beeld/mos/courtyard.jpg" alt="Een smal pad tussen de bloeiende borders" fetchpriority="high">
+<img data-frame src="beeld/mos/planting.jpg" alt="De pluimen van siergrassen">
+<img data-frame src="beeld/mos/hero.jpg" alt="Een tuin die in het landschap overloopt"></div>
+<div class="tour" role="group" aria-label="Bekijk de tuinen"><button type="button" data-item>Het tuinpad</button><button type="button" data-item>De border</button><button type="button" data-item>Het uitzicht</button></div></div>
+</section></header>
+<section id="aanpak">
+<figure>
+<img class="current" src="../../website-concepten/mos/assets/hero-poster.jpg" alt="Een begroeide doorgang tussen twee tuinen" loading="lazy">
+<img src="beeld/mos/planting.jpg" alt="Zilvergrijze pluimen boven de beplanting" aria-hidden="true" loading="lazy">
+<img src="beeld/mos/courtyard.jpg" alt="Een aangelegd tuinpad omringd door bloemen" aria-hidden="true" loading="lazy">
+</figure>
+<div><h2>Een tuin begint<br><em>met kijken.</em></h2>
+<p>Waar drink je ’s ochtends koffie? Welke boom wil je beslist houden? We lopen samen door je tuin en tekenen de plekken in die voor jou belangrijk zijn.</p>
+<details name="aanpak" open><summary>Ontwerp</summary><p>Op de eerste schets zie je de zichtlijnen vanuit je huis, de looproutes en de plekken waar je kunt zitten.</p></details>
+<details name="aanpak"><summary>Beplanting</summary><p>We kiezen planten die passen bij de bodem en het licht. We laten je zien wat er in elk seizoen bloeit en wat in de winter zijn vorm houdt.</p></details>
+<details name="aanpak"><summary>Aanleg</summary><p>We zetten de lijnen in je tuin uit, leggen paden en terrassen aan en planten de borders in. Je krijgt een plan voor het onderhoud.</p></details></div>
+</section>
+<form method="dialog" id="idee" data-demo>
+<div><h2>Wat groeit<br><em>er bij jou?</em></h2><p>Bewaar je favoriete plek uit de tuinen hierboven en zet je eigen wensen op papier.</p></div>
+<div class="flow">
+<label>Mijn inspiratie<select name="Inspiratie"><option>Het tuinpad</option><option>De border</option><option>Het uitzicht</option></select></label>
+<label>Wat wil je veranderen aan je tuin?<textarea name="Tuinplan" placeholder="Ik zou graag een beschutte plek in de avondzon willen." required maxlength="300"></textarea></label>
+<button class="cta" type="submit">Bekijk je tuinplan</button></div></form></main>
+<footer><span>Fictief bedrijf. Dit is een ontwerp van JimDesigns.</span><a href="/#project-mos">Terug naar JimDesigns</a></footer>
+<dialog aria-labelledby="outcome" aria-describedby="overzicht"><h2 id="outcome" tabindex="-1" autofocus>Je tuinidee</h2><p id="overzicht" tabindex="0"></p><small>Dit is een voorbeeld. Je gegevens blijven in deze pagina en er is niets verstuurd.</small><form method="dialog"><button class="cta">Terug</button></form></dialog>
+</body></html>

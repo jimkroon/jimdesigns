@@ -22,18 +22,47 @@ const all=[...studio,...refined,...archive];
 const grid=document.querySelector('.grid'),filters=document.querySelector('.filters'),dialog=document.querySelector('dialog'),frame=document.querySelector('iframe'),canvas=document.querySelector('.canvas');let width=600,active,visible=all,returnFocus;
 const styleBrands={...Object.fromEntries(studio.map(m=>[m.brand,{name:m.brandName,category:m.category}])),...CONTINUOUS_COLLECTION.brands,...EXTENDED_COLLECTION.brands,...STYLE_COLLECTION.brands};
 const options=[['selection','Selectie · '+selected.length],['studio','Kleurrijk · 24'],['professional','Rustig & professioneel · 6'],['refined','Eerdere vernieuwingen · 5'],['all','Archief & selectie · '+all.length],['continuous','Doorlopend · 10'],['latest','Nieuw · 12'],['new','Collectie · 24'],['first','Eerste ontwerpen · 3'],['flow','FOLIO-flows · 12'],...Object.entries(styleBrands).map(([k,b])=>[k,b.category+' · '+all.filter(m=>m.brand===k).length])];
+const gallery = document.querySelector('.catalog-tools');
+const mainFilters = { selection:'Selectie', studio:'Kleurrijk', professional:'Rustig', all:'Alles' };
+const seriesLabels = { refined:'Squeeze, Korst en Noord', continuous:'Doorlopende fotografie', latest:'Sieraden, bloemen en meer', new:'Zes merken, vier mails per merk', first:'Eerste ontwerpen', flow:'Folio, automatische mails' };
 const styleSelect=document.querySelector('.style-select'),search=document.querySelector('.catalog-search');let currentFilter='selection';
 const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function show(filter=currentFilter){currentFilter=filter;grid.replaceChildren();const term=(search?.value||'').toLocaleLowerCase('nl');visible=all.filter(m=>(filter==='selection'?selected.includes(m):(filter==='all'||m.group===filter||m.brand===filter))&&(!term||[m.name,m.brandName,m.category,m.flow].join(' ').toLocaleLowerCase('nl').includes(term)));document.querySelector('.count').textContent=visible.length+' ontwerpen';if(!visible.length){const p=document.createElement('p');p.className='empty-result';p.textContent='Geen ontwerpen gevonden. Probeer een andere zoekterm of stijl.';grid.append(p);}for(const m of visible){const b=document.createElement('button');b.className='card';b.dataset.id=m.id;b.setAttribute('aria-label',m.name+' — '+m.brandName+' — '+m.flow);b.innerHTML='<div class="image"><img loading="lazy" src="'+e(m.preview)+'" alt="Voorbeeld van '+e(m.name)+'"></div><div class="meta"><span>'+(m.number?m.number+' / ':'')+e(m.brandName)+(m.group==='continuous'?' · Doorlopend':m.group==='latest'?' · Nieuw':'')+'</span><span class="arrow" aria-hidden="true">↗</span></div><h2>'+e(m.name)+'</h2><div class="card-kind">'+e(m.flow)+'</div>';b.onclick=()=>openMail(m);grid.append(b)}}
-for(const [f,label]of options){if(styleSelect&&styleBrands[f]){const option=document.createElement('option');option.value=f;option.textContent=label;styleSelect.append(option);continue;}const b=document.createElement('button');b.textContent=label;b.dataset.filter=f;b.setAttribute('aria-pressed',f==='selection');b.onclick=()=>{filters.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',el===b));if(styleSelect)styleSelect.value='all';show(f)};filters.append(b)}
+function show(filter=currentFilter){currentFilter=filter;grid.replaceChildren();const term=(search?.value||'').toLocaleLowerCase('nl');visible=all.filter(m=>(filter==='selection'?selected.includes(m):(filter==='all'||m.group===filter||m.brand===filter))&&(!term||[m.name,m.brandName,m.category,m.flow].join(' ').toLocaleLowerCase('nl').includes(term)));document.querySelector('.count').textContent=visible.length+(visible.length===1?' ontwerp':' ontwerpen');if(!visible.length){const p=document.createElement('p');p.className='empty-result';p.textContent='Geen ontwerpen gevonden. Probeer een andere zoekterm of stijl.';grid.append(p);}for(const m of visible){const b=document.createElement('button');b.className='card';b.dataset.id=m.id;b.setAttribute('aria-label',m.name+' — '+m.brandName+' — '+m.flow);b.innerHTML=gallery
+  ? '<span class="image"><img loading="lazy" src="'+e(m.preview)+'" alt=""></span><span class="mail-title">'+e(m.name)+'</span><span class="mail-detail">'+e(m.brandName)+' · '+e(m.flow)+'</span>'
+  : '<div class="image"><img loading="lazy" src="'+e(m.preview)+'" alt="Voorbeeld van '+e(m.name)+'"></div><div class="meta"><span>'+(m.number?m.number+' / ':'')+e(m.brandName)+(m.group==='continuous'?' · Doorlopend':m.group==='latest'?' · Nieuw':'')+'</span></div><h2>'+e(m.name)+'</h2><div class="card-kind">'+e(m.flow)+'</div>';b.onclick=()=>openMail(m);grid.append(b)}}
+for(const [f,label]of options){
+  if(gallery&&!mainFilters[f]){
+    const brand=styleBrands[f];
+    const group=document.querySelector(brand?'#brands':'#series');
+    group.append(new Option(brand?brand.name+' · '+brand.category+(f==='paws'?' (archief)':''):seriesLabels[f]||label,f));
+    continue;
+  }
+  if(styleSelect&&styleBrands[f]){const option=document.createElement('option');option.value=f;option.textContent=label;styleSelect.append(option);continue;}const b=document.createElement('button');b.textContent=gallery?mainFilters[f]:label;b.dataset.filter=f;b.setAttribute('aria-pressed',f==='selection');b.onclick=()=>{filters.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',el===b));if(styleSelect)styleSelect.value='all';show(f)};filters.append(b)}
 if(styleSelect)styleSelect.onchange=()=>{filters.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===styleSelect.value));show(styleSelect.value);};if(search)search.addEventListener('input',()=>show());
 document.querySelectorAll('[data-preview]').forEach(link=>link.addEventListener('click',event=>{const m=all.find(m=>m.id===link.dataset.preview);if(m){event.preventDefault();openMail(m);}}));
-function scale(){if(!dialog.open)return;const s=Math.min(1,(dialog.clientWidth-24)/width);canvas.style.width=width*s+'px';canvas.style.height=780*s+'px';frame.style.width=width+'px';frame.style.height='780px';frame.style.transform='scale('+s+')'}
-function openMail(m){if(!dialog.open)returnFocus=document.activeElement;active=m;document.querySelector('#preview-title').textContent=m.name;frame.src=m.url;document.querySelector('#separate').href=m.url;const note=document.querySelector('.context');note.replaceChildren(m.brandName+' / '+m.flow+' — '+m.goal);if(m.reference){const a=document.createElement('a');a.href=m.reference.url;a.target='_blank';a.rel='noopener';a.textContent=m.reference.name;note.append(' Referentie: ',a,'. '+m.reference.lesson);}document.querySelector('#mail-subject').textContent='Onderwerp: '+m.subject;if(!dialog.open)dialog.showModal();scale();history.replaceState(null,'','#'+m.id)}
+function scale(){
+  if(!dialog.open)return;
+  const s=Math.min(1,(dialog.clientWidth-24)/width);
+  const height=gallery?Math.min(780,Math.max(300,(window.innerHeight*.95-dialog.querySelector('.toolbar').offsetHeight-dialog.querySelector('.preview-nav').offsetHeight-38)/s)):780;
+  canvas.style.width=width*s+'px';
+  canvas.style.height=height*s+'px';
+  frame.style.width=width+'px';
+  frame.style.height=height+'px';
+  frame.style.transform='scale('+s+')';
+}
+if(gallery&&matchMedia('(max-width:620px)').matches){
+  width=360;
+  dialog.querySelectorAll('.view').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.width)===width)));
+}
+function openMail(m){if(!dialog.open)returnFocus=document.activeElement;active=m;document.querySelector('#preview-title').textContent=gallery?m.brandName:m.name;frame.src=m.url;document.querySelector('#separate').href=m.url;const note=document.querySelector('.context');note.replaceChildren(gallery?m.brandName+' · '+m.flow+'.':m.brandName+' / '+m.flow+' — '+m.goal);if(m.reference){const a=document.createElement('a');a.href=m.reference.url;a.target='_blank';a.rel='noopener';a.textContent=m.reference.name;note.append(gallery?' Inspiratie voor het ontwerp kwam van ':' Referentie: ',a,gallery?'.':'. '+m.reference.lesson);}document.querySelector('#mail-subject').textContent=(gallery?'':'Onderwerp: ')+m.subject;if(!dialog.open)dialog.showModal();dialog.scrollTop=0;scale();history.replaceState(null,'','#'+m.id)}
 document.querySelectorAll('.view').forEach(b=>b.onclick=()=>{width=Number(b.dataset.width);document.querySelectorAll('.view').forEach(el=>el.setAttribute('aria-pressed',el===b));scale()});document.querySelector('.close').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{frame.src='about:blank';history.replaceState(null,'',location.pathname+location.search);returnFocus?.focus({preventScroll:true})});dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});window.addEventListener('resize',scale);
-function move(delta){const ix=visible.indexOf(active);openMail(visible[(ix+delta+visible.length)%visible.length])}
+function move(delta){
+  const list=visible.includes(active)?visible:all;
+  const ix=list.indexOf(active);
+  openMail(list[(ix+delta+list.length)%list.length]);
+}
 document.querySelector('#previous').onclick=()=>move(-1);document.querySelector('#next').onclick=()=>move(1);document.addEventListener('keydown',e=>{if(!dialog.open||e.target.closest('input,textarea,select'))return;if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)});
-const requested=new URLSearchParams(location.search).get('collectie');if(options.some(([key])=>key===requested)){show(requested);filters.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===requested));}else show();const initial=all.find(m=>m.id===location.hash.slice(1));if(initial)openMail(initial);
+const requested=new URLSearchParams(location.search).get('collectie');if(options.some(([key])=>key===requested)){show(requested);if(gallery&&!mainFilters[requested])styleSelect.value=requested;filters.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===requested));}else show();const initial=all.find(m=>m.id===location.hash.slice(1));if(initial)openMail(initial);
 window.addEventListener('hashchange',()=>{const linked=all.find(m=>m.id===location.hash.slice(1));if(linked)openMail(linked);else if(!location.hash&&dialog.open)dialog.close();});
 
 })();

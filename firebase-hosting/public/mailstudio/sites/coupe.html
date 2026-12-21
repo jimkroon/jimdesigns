@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Bekijk de haarstudio en kies een behandeling bij Coupe. Fictief ontwerp van JimDesigns.">
+<meta name="robots" content="noindex"><title>Coupe | Haarstudio | Ontwerp van JimDesigns</title>
+<link rel="stylesheet" href="basis.css"><link rel="stylesheet" href="coupe.css">
+<script defer src="demo.js"></script><script defer src="coupe.js"></script></head><body>
+<a class="skip" href="#keuze">Kies een behandeling</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="hand" viewBox="-6 0 705 345">
+  <g transform="translate(2 28) rotate(-5 310 140) skewX(-11)" fill="currentColor" fill-rule="evenodd">
+    <path d="M201 112C136 139 142 91 181 92C199 63 195 36 178 34C131 29 77 105 81 164C84 227 154 229 211 137L222 144C168 251 46 266 33 177C22 97 108 2 185 10C245 16 226 98 201 112Z"/>
+    <path d="M291 86C334 96 322 145 305 174C278 221 221 235 198 201C167 157 226 68 291 86ZM269 102C250 103 213 180 234 195C255 208 299 98 269 102Z"/>
+    <path d="M302 114Q304 150 352 115L346 128Q305 158 295 130Z"/>
+    <path d="M348 94Q368 82 390 88L354 169C340 207 369 191 384 164L419 89Q444 85 462 92L427 170C411 205 444 189 482 146L476 165C433 228 385 224 385 189C333 243 291 211 315 164Z"/>
+    <path d="M420 287L504 84L543 82L534 106C576 64 620 89 598 147C577 205 530 228 503 194L512 177C540 219 582 81 547 111Q529 125 518 150L461 277Z"/>
+    <path d="M600 169C588 229 659 175 686 142L694 153C664 206 599 239 573 209C539 164 613 71 660 89C709 110 653 168 600 169ZM603 154Q647 130 642 108Q637 91 603 154Z"/>
+    <path d="M70 268Q252 208 453 232L447 243Q229 238 70 284Q48 286 70 268ZM493 232Q548 233 610 247Q624 253 605 253Q553 245 487 244Z"/>
+  </g>
+ </symbol>
+ <symbol id="shears" viewBox="0 0 168 134">
+  <g transform="rotate(-13 84 67)" fill="currentColor">
+   <path d="M64 65L152 36Q148 48 124 55L68 76L42 61L46 54Z"/>
+   <path d="M62 64L154 94Q143 100 124 94L63 75L45 88L40 81Z"/>
+   <g fill="none" stroke="currentColor" stroke-width="7"><ellipse cx="34" cy="45" rx="18" ry="15" transform="rotate(32 34 45)"/><ellipse cx="31" cy="95" rx="18" ry="15" transform="rotate(-32 31 95)"/></g>
+   <path d="M18 106Q12 120 2 117Q15 132 25 107Z"/>
+   <circle cx="69" cy="69" r="3" fill="var(--paper)"/>
+  </g>
+ </symbol>
+</svg>
+<main id="boven">
+<header>
+<nav aria-label="Haarstudio">
+<a href="#boven"><svg aria-hidden="true" viewBox="0 0 168 134"><use href="#shears"/></svg>Haarstudio</a>
+<a href="#salon">Onze salon</a><a href="#keuze">Behandelingen</a>
+<a href="#keuze" class="book">Plan je bezoek</a>
+</nav>
+<div class="portrait"><img src="beeld/coupe/haar.jpg" alt="Een lange, losse slag in donkerbruin haar"></div>
+<div class="opening">
+<h1 aria-label="Coupe"><svg aria-hidden="true" viewBox="-6 0 705 345"><use href="#hand"/></svg></h1>
+<p>Haar dat ook thuis goed valt.<br>Zelfs als je haast hebt.</p>
+<a href="#keuze" class="cta">Kies je behandeling</a>
+</div>
+<a class="seal" href="#salon" aria-label="Binnenkijken in de salon">
+<svg aria-hidden="true" viewBox="0 0 180 180">
+<defs><path id="circle" d="M90 90m-67 0a67 67 0 1 1 134 0a67 67 0 1 1 -134 0"/></defs>
+<circle cx="90" cy="90" r="89" fill="var(--paper)"/>
+<circle cx="90" cy="90" r="84" fill="none" stroke="currentColor" stroke-width="2"/>
+<text fill="currentColor"><textPath href="#circle" textLength="419"> KNIPPEN • KLEUREN • ADVIES • </textPath></text>
+<use href="#shears" x="30" y="36" width="120" height="99"/>
+</svg></a>
+</header>
+<section id="salon">
+<div class="mirror"><img src="beeld/coupe/detail.jpg" alt="Een rij ronde spiegels in de salon" loading="lazy"></div>
+<div class="salon-copy"><h2>Eerst even<br>voor de spiegel.</h2><p>We kijken hoe je haar valt als je binnenkomt. En we vragen wat je ’s ochtends doet. Pak je de föhn of moet je met nat haar de deur uit? Dat maakt uit voor de coupe die we knippen.</p><a href="#keuze" data-choose="2">Ik wil eerst advies</a></div>
+<img class="snapshot" src="beeld/coupe/knippen.jpg" alt="De kapper knipt de lokken rond het oor" loading="lazy">
+</section>
+<form method="dialog" id="keuze" data-select data-demo>
+<div class="choices">
+<h2>In de stoel.</h2>
+<div role="group" aria-label="Behandeling"><button type="button" data-item>Knippen</button><button type="button" data-item>Kleuren</button><button type="button" data-item>Advies</button></div>
+</div>
+<div class="request">
+<input name="Behandeling" type="hidden">
+<div class="details" aria-live="polite">
+<p data-frame>Alleen de punten of eindelijk die pony? Vertel wat je in gedachten hebt en hoe je je haar nu draagt.</p>
+<div data-frame><p>Welke kleur heb je in gedachten? Kies alvast een tint. In de salon leggen we de stalen naast je haar.</p>
+<fieldset><legend>Kleurvoorkeur</legend>
+<label><input type="radio" name="Tint" value="Honingblond"><span>Honing</span></label>
+<label><input type="radio" name="Tint" value="Koper"><span>Koper</span></label>
+<label><input type="radio" name="Tint" value="Kastanjebruin"><span>Kastanje</span></label>
+<label><input type="radio" name="Tint" value="Espresso"><span>Espresso</span></label>
+</fieldset></div>
+<p data-frame>Twijfel je over een kleur of een korter model? We kijken naar de structuur van je haar en bespreken wat bij je past.</p>
+</div>
+<label>Wat wil je graag?<textarea maxlength="180" rows="3" name="Wensen"></textarea></label>
+<button type="submit" class="cta">Bekijk je afspraakverzoek</button></div></form>
+</main>
+<footer><span>Fictief bedrijf. Dit is een ontwerp van JimDesigns.</span><a href="/#project-coupe">Terug naar JimDesigns</a></footer>
+<dialog aria-labelledby="outcome" aria-describedby="overzicht"><h2 id="outcome" tabindex="-1" autofocus>Je afspraakverzoek</h2><p id="overzicht" tabindex="0"></p><small>Dit is een voorbeeld. Je gegevens blijven in deze pagina en er is niets verstuurd.</small><form method="dialog"><button class="cta">Terug</button></form></dialog>
+</body></html>

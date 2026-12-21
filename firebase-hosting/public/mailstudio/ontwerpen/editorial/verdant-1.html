@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vergeet je je serum ook zo vaak? | Verdant</title>
+  <link rel="stylesheet" href="basis.css">
+  <style>
+    :root{--paper:#e8e4ff;--ink:#143823;--outer:#f4f4ef;--cream:#fcfcf8}
+    .logo{font-size:min(8vw,48px);font-weight:700;letter-spacing:-.075em;line-height:.98}
+    header{text-align:center;padding:4.5% 0;color:var(--ink);background:var(--cream)}
+    .hero{text-align:center;padding:6% 0 0;isolation:isolate;position:relative}
+    .hero::before{content:"";position:absolute;inset:0 0 24%;z-index:-1;background:url(glas.jpg) no-repeat right 19% / 285% auto;mix-blend-mode:multiply}
+    .hero h1{position:relative;z-index:1}
+    .summary{position:relative;color:var(--cream);background:var(--ink);padding:5% 0 7%}.summary .action{background:var(--paper);color:var(--ink)}.summary .action:hover{background:#eaff7c}
+
+    h1{font-size:min(9vw,54px);font-weight:500;line-height:.98;letter-spacing:-.065em;text-align:left;padding-left:5%}
+    .stage{width:100%;aspect-ratio:1.2;overflow:visible;position:relative;margin:-11% auto 4%}.hero img{position:absolute;width:57%;left:28%;top:-4%;transform:rotate(17deg);filter:drop-shadow(-12px 18px 6px #24171850)}
+    .hero p{margin:0 auto 5%;max-width:min(86%,32ch);text-wrap:balance}
+    .action{background:var(--ink);color:var(--cream);border-radius:1px;min-width:66%}
+    .action:hover{background:#205836}
+    .habit{background:var(--cream);padding:8% 0;text-align:center}
+    h2{font-size:min(7.4vw,44px);margin:0 auto 7%;font-weight:600;letter-spacing:-.065em}
+    figure{display:flex;align-items:center;gap:6%;margin:4% 0;text-align:left;padding-inline:6% 0;}
+    figure div{width:50%;flex-shrink:0;aspect-ratio:.92;overflow:hidden}figure img{width:100%;height:100%}
+    figure p{max-width:20ch}
+    figure:first-of-type img{object-position:46% 25%;transform:scale(2.3) translateY(11%)}
+    figure:last-of-type img{object-position:center 52%;transform:scale(1.87)}
+    figure:first-of-type{flex-direction:row-reverse} figure:last-of-type{padding-inline:0 6%} figcaption{padding:10px 0}
+    h3{font-size:min(5.9vw,35px);margin:0 0 10px;line-height:1.02;letter-spacing:-.065em;font-weight:600}
+    .ritual{width:100%;margin-top:8%;aspect-ratio:2.25;overflow:hidden}.ritual img{object-position:50% 30%;height:100%;transform:scale(2.15) translate(-5%,0%)}
+    .end{padding:5% 2% 0;font-weight:600}.habit .action{margin-top:4%}
+    .foot{background:var(--ink);color:var(--paper)}
+    .foot .logo{margin-bottom:12px}
+  </style>
+<script defer src="../reader-keys.js"></script>
+<meta name="robots" content="noindex,follow">
+</head>
+<body>
+  <div hidden>Kies een plek en koppel je serum aan iets wat je elke ochtend al doet.</div>
+  <main data-email-shell>
+    <header class="logo">verdant</header>
+    <section class="hero" id="serum">
+      <h1>Eerst je<br>serum.</h1>
+      <div class="stage"><img src="verdant-cutout.webp" width="312" alt="Verdant Daily Ritual, een amberkleurig flesje serum met groene pipet."></div>
+      <div class="summary"><p>En dan je koffie. Zo vind je een vast moment voor Daily Ritual.</p>
+      <a class="action" href="#ochtend">Bekijk Daily Ritual</a></div>
+    </section>
+    <section class="habit" id="ochtend">
+      <h2>Zo denk je eraan</h2>
+      <figure>
+        <div><img src="verdant-2.jpg" width="240" alt="Een druppel hangt aan de glazen pipet."></div>
+        <figcaption><h3>In het zicht</h3><p>Zet je flesje vooraan in het kastje, op ooghoogte.</p></figcaption>
+      </figure>
+      <figure>
+        <div><img src="verdant-1.jpg" width="240" alt="Detail van een glazen pipet met serum."></div>
+        <figcaption><h3>Na het poetsen</h3><p>Leg je tandenborstel weg en pak je serum erbij.</p></figcaption>
+      </figure>
+      <div class="ritual"><img src="ochtend.jpg" alt="Ogen van een vrouw met een handdoek om het haar."></div>
+      <p class="end">Een klein moment voor jezelf.</p>
+      <a class="action" href="#serum">Bekijk Daily Ritual</a>
+    </section>
+    <footer class="foot">
+      <div class="logo">verdant</div>
+      <small>Je krijgt deze mail omdat je je hebt aangemeld bij Verdant.</small>
+      <u>Voorkeuren wijzigen</u><u>Afmelden</u>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,104 @@
+@font-face{font-family:Lilita;src:url(media/lilita-one.ttf) format("truetype");font-weight:400;font-display:swap}
+:root{color-scheme:light;--green:#073c28;--lemon:#ffec82;--milk:#fff9e8;--peach:#ffaf7a;--display:Lilita,'Arial Rounded MT Bold',Arial,sans-serif}
+*,*:before,*:after{box-sizing:border-box}
+body{margin:0;color:var(--green);font:17px/1.43 Arial,Helvetica,sans-serif;background:var(--milk);-webkit-text-size-adjust:100%}
+main{width:min(100%,600px);margin:auto;text-align:center;overflow:hidden;background:var(--milk)}
+img,svg{display:block;width:100%;height:auto}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.brand{font-family:var(--display);font-weight:400;line-height:.98;letter-spacing:-.03em;text-wrap:balance}
+p{font-size:clamp(16px,3.35vw,20px);line-height:1.4;text-wrap:pretty}
+h2{font-size:clamp(32px,8.5vw,51px)}
+h3{font-size:clamp(22px,6.1vw,36px)}
+.brand{font-size:clamp(26px,6vw,36px);display:inline-block}
+a{color:inherit}
+.cta{display:inline-block;padding:15px 32px;background:var(--green);font-weight:700;line-height:1.17;color:var(--milk);font-size:clamp(16px,3.2vw,19px);border-radius:100px;text-decoration:none}
+.cta:focus-visible{outline:2px solid currentColor;outline-offset:-6px}
+footer{padding:30px 6% 20px;background:var(--green);color:var(--lemon)}
+footer .brand{display:block}
+footer small{display:inline-block;font-size:13px;text-decoration:underline;padding:17px 10px 8px;line-height:1.5}
+.soda{display:inline-block;transform:rotate(-5deg);line-height:.82;letter-spacing:-.045em;text-transform:uppercase}
+.soda b{font-weight:400;display:block}
+.can{filter:drop-shadow(0 10px 6px #4e280c26)}
+
+.launch{background:#ffdf65}
+.launch header{position:relative;padding:6% 0 0}
+.launch h1{font-size:clamp(44px,12.5vw,75px);margin:3.5% 0 4.2%;line-height:.92;transform:rotate(-3deg)}
+.launch h1 i{font-style:normal;display:inline-block;color:var(--green)}
+.launch .cta{color:var(--lemon);padding-inline:12%}
+.raindrop{position:absolute;top:8%;width:90%;left:5%;fill:none;stroke:var(--green);stroke-width:3;stroke-linecap:round;pointer-events:none}
+.sip{position:relative;margin:7% auto 5%;width:100%}
+.sip .person{width:77%;margin-left:17%;aspect-ratio:1.22;object-fit:cover;object-position:68% 50%;border:5px solid var(--milk);transform:rotate(4deg) translateZ(0)}
+.sip .can{position:absolute;width:44%;left:1%;top:-4%;transform:rotate(-7deg);filter:none}
+.lead{padding:2% 9% 7%;text-align:center}
+.lead p{max-width:38ch;margin:auto;text-wrap:balance;font-weight:600}
+.launch .taste{background:var(--milk);padding:4% 6% 7%}
+.launch .taste h2{margin-bottom:5%}
+.texture{display:flex;align-items:center;text-align:left;gap:6%}
+.texture+.texture{margin-top:5%;flex-direction:row-reverse}
+.texture img{width:38%;aspect-ratio:1;object-fit:cover;border-radius:100%;object-position:80% 60%}
+.texture+.texture img{object-position:center}
+.texture p{margin-top:3%}
+.launch .close{background:var(--peach);padding:7% 3% 9% 8%;position:relative;text-align:left;overflow:hidden}
+.launch .close h2{margin-bottom:5%;font-size:clamp(32px,8.5vw,51px);text-wrap:nowrap}
+
+.serve{--deep:#072e23;background:#092f22;--milk:#fffaf0;color:#fff4c4}
+.terrace{background:var(--deep);color:var(--lemon);padding-top:5%;position:relative}
+.terrace .text{position:relative;z-index:1}
+.serve h1{font-size:clamp(35px,8vw,48px);text-wrap:balance;margin:3.6% auto 5%;max-width:90%}
+.serve .cta{background:var(--lemon);color:var(--deep)}
+.terrace .person{aspect-ratio:1.04;object-fit:cover;object-position:50% 30%;margin-top:-10%;mask-image:linear-gradient(to bottom,transparent 0%,black 29%)}
+.recipe{padding:9% 5% 0}
+.recipe h2{margin-bottom:2%;font-size:clamp(28px,6.1vw,36px)}
+.recipe p{text-align:left;max-width:none;margin:auto;line-height:1.42}
+.recipe .scene{margin:6% 0}
+.recipe .fruit{aspect-ratio:1.6;object-fit:cover}
+.recipe .detail{position:relative;background:#ffdf65;aspect-ratio:1.22;overflow:hidden}
+.recipe .detail img{position:absolute;width:50%;right:26%;top:4%;transform:rotate(6deg);filter:none}
+.recipe .detail svg{width:100%;height:100%;position:absolute;inset:0;fill:none;stroke:#153827;stroke-linecap:round;stroke-width:4}
+.recipe .outdoor{aspect-ratio:1.21;object-fit:cover;object-position:64% 50%}
+.serve .end{padding:0 6% 8%}
+.serve .end h2{margin-bottom:5%}
+.serve .end .cta{background:#ffdc57;color:#153827}
+.launch .close .can{position:absolute;width:37%;right:-6%;top:12%;transform:rotate(12deg)}
+.launch .close .cta{padding-inline:9%}
+.terrace .hero{position:relative}
+.terrace .can{position:absolute;bottom:-4%;right:2%;width:32%;transform:rotate(13deg);filter:none}
+.serve h1,.serve h2{letter-spacing:-.02em;word-spacing:.05em}
+.serve .recipe h2{color:#ffdc57;text-align:left}
+@media(max-width:350px){.launch h1{font-size:12vw}.texture{gap:4%}.texture img{width:34%}.serve h1{font-size:11vw}}
+
+.dog{--green:#004747;--gold:#ffda4f;width:min(100%,500px);background:var(--green);color:var(--milk);text-align:left}
+.dog h1,.dog h2,.dog h3{letter-spacing:-.02em;word-spacing:.06em}
+.dog header{text-align:center;padding:0 6% 7%;color:var(--gold)}
+.dog .brand{letter-spacing:-.055em}
+.dog header .brand{color:var(--milk);padding:5% 0 0;font-size:clamp(32px,6.8vw,42px)}
+.dog h1{font-size:clamp(26px,8.68vw,43.42px);line-height:.97;margin:4% 0}
+.dog h1 span{display:inline-block;transform:rotate(-3deg);background:var(--milk);padding:0 2.5% .6%;margin-left:-2.5%;margin-bottom:2%;color:var(--green)}
+.dog .cta{color:var(--green);background:var(--gold)}
+.ears{position:relative;margin-top:4%}
+.ears .face{aspect-ratio:1.23;object-fit:cover;object-position:50% 38%;border-radius:20px;mask-image:linear-gradient(to bottom,transparent 0%,black 24%)}
+.ears .bag{width:41%;position:absolute;right:-5%;bottom:-6%;transform:rotate(12deg)}
+.ears svg{position:absolute;left:1%;top:5%;width:96%;stroke:var(--gold);stroke-width:5;stroke-linecap:round;fill:none}
+.dog .talk{padding:7% 6%}
+.dog h2{color:var(--gold);font-size:clamp(28px,6.6vw,34.21px);padding-bottom:3%}
+.dog .action{padding:6% 0 1%;text-align:center}
+.dog .play{padding:0 6% 6%}
+.dog .game>img{aspect-ratio:1.04;object-fit:cover;object-position:88% 55%;border-radius:20px;margin-top:7%}
+.dog .game img.gras{object-position:center 60%;margin-bottom:7%}
+.treasure{position:relative;overflow:hidden;border-radius:20px;aspect-ratio:1.08;background:var(--gold);color:var(--green);margin-bottom:7%}
+.treasure .pack{position:absolute;left:24%;width:53%;bottom:6%;transform:rotate(-8deg)}
+.treasure svg{position:absolute;width:100%;height:100%;inset:0}
+.dog .finish{padding:6% 7% 5%;background:var(--gold);color:var(--green);text-align:center}
+.dog .finish h3{font-size:clamp(20px,4.7vw,23.68px)}
+.dog .finish .brand{font-size:min(26vw,130px);margin:3% 0}
+.dog footer{background:var(--milk);color:var(--green);padding:3% 4%;text-align:center}
+.dog footer small{padding-block:10px}
+@media(min-width:440px){
+  .dog .talk{padding-inline:9%}
+  .dog .game{padding-inline:3%}
+  .dog .ears .face{aspect-ratio:1.08}
+  .dog .game img.gras{object-position:center 61%}
+  .dog header .brand{font-size:min(8.42vw,42.1px)}
+  .dog .cta{font-size:min(4.21vw,21.05px);padding:min(3.95vw,19.74px) min(8.42vw,42.1px)}
+  .dog p{font-size:min(3.95vw,19.74px)}
+}

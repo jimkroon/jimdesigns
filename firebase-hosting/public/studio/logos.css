@@ -1,0 +1,222 @@
+/* De illustratie krijgt op elk scherm dezelfde ruimte als de computer op /webdesign. */
+.logo-art {
+  position: relative;
+  isolation: isolate;
+  width: 97%;
+  aspect-ratio: 1;
+  justify-self: end;
+}
+@media (min-width: 741px) and (min-aspect-ratio: 17/10) {
+  .logo-art { max-width: max(490px, 78svh) }
+}
+@media (max-width: 740px) {
+  .logo-art { width: min(94%, 415px) }
+}
+
+/* Het losse teken als profielfoto, het volledige logo op de drukproef. */
+.logo-gallery { padding-top: max(115px, var(--padding)) }
+#logos { scroll-margin-block-start: 9px }
+#logos [data-brand="sjees"] { --stock: #ffdf86; --ink: #c52514 }
+#logos [data-brand="snuit"] { --stock: #d6bdff; --ink: #381361 }
+#logos [data-brand="spant"] { --stock: #d5efad; --ink: #073d32 }
+.logo-gallery .spread h2 { font-size: min(6.25vw, 110px) }
+.logo-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  margin-bottom: clamp(18px, 1.65vw, 30px);
+}
+.logo-tools fieldset {
+  display: flex;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+.logo-sr, .logo-tools input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.logo-tools label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+.logo-tools label:has(input:focus-visible) {
+  outline: 3px solid var(--navy);
+  outline-offset: 4px;
+}
+.logo-brands {
+  gap: clamp(22px, 2.8vw, 48px);
+  font-size: clamp(20px, 1.85vw, 32px);
+  font-weight: 770;
+  letter-spacing: -.04em;
+}
+.logo-brands label { gap: .46em }
+.logo-brands img {
+  width: 2em;
+  height: 2em;
+  object-fit: contain;
+  border-radius: 50%;
+  padding: .36em;
+  background: var(--stock);
+}
+.logo-brands :checked ~ span {
+  text-decoration: underline;
+  text-decoration-thickness: .10em;
+  text-underline-offset: .23em;
+}
+.logo-tools .logo-inks {
+  gap: 2px;
+  padding: 4px;
+  border-radius: 60px;
+  border: 1px solid #081d4359;
+  font-size: clamp(14px, 1.12vw, 19px);
+  font-weight: 740;
+}
+.logo-inks label, .logo-inks span { border-radius: inherit }
+.logo-inks span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .48em;
+  padding: .65em 1.15em;
+  min-height: 44px;
+}
+.logo-inks span::before {
+  content: "";
+  width: .86em;
+  height: .86em;
+  border-radius: 50%;
+  background: var(--stock);
+  border: 1px solid #081d434d;
+  box-shadow: inset .46em 0 var(--ink);
+}
+.logo-inks [value="zwart"] + span::before { background: black; box-shadow: none }
+.logo-inks [value="wit"] + span::before { background: white; box-shadow: none }
+.logo-inks :checked + span { background: var(--navy); color: var(--paper) }
+.logo-inks :checked + span::before { border-color: #ffffff94 }
+
+.logo-case + .logo-case { margin-top: 3em }
+.logo-case[hidden] + .logo-case { margin-top: 0 }
+.logo-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: clamp(10px, 1vw, 18px);
+  overflow: hidden;
+  background: var(--stock);
+}
+.logo-proof, .logo-pair > img { aspect-ratio: 4/3 }
+.logo-proof { position: relative; isolation: isolate }
+.logo-proof img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  padding: 11% 13%;
+  object-fit: contain;
+  background: var(--stock);
+  visibility: hidden;
+}
+.logo-proof img:nth-child(2) { background: #fff }
+.logo-proof img:nth-child(3) { background: #111 }
+[data-ink="kleur"] .logo-proof img:first-child,
+[data-ink="zwart"] .logo-proof img:nth-child(2),
+[data-ink="wit"] .logo-proof img:nth-child(3) {
+  z-index: 1;
+  visibility: visible;
+  clip-path: inset(0);
+  transition: clip-path .28s var(--curve);
+}
+.logo-note {
+  display: grid;
+  grid-template-columns: 44% 50%;
+  justify-content: space-between;
+  margin-top: clamp(24px, 2.2vw, 42px);
+}
+.logo-note p { max-width: 51ch }
+.logo-offer .pill { margin-top: 1.65em; color: var(--navy); background: var(--ice) }
+.logo-offer .pill:focus-visible { outline-color: var(--ice) }
+.logo-offer .logo-steps p { margin-top: .65em; max-width: 47ch }
+.logo-steps h3:not(:first-child) { margin-top: 1.35em }
+.logo-faq { background: var(--paper) }
+.logo-faq .questions { padding-block: 0 }
+.logo-faq p { color: inherit }
+.logo-faq .pill { background: var(--blue); color: white }
+.logo-faq .pill:focus-visible { outline-color: var(--blue) }
+.logo-faq details { border-color: #081d4340 }
+
+@media (max-width: 1050px) {
+  .logo-offer h2 { font-size: 5.55vw }
+  .logo-inks span { padding-inline: .85em }
+}
+@media (max-width: 740px) {
+  .logo-gallery { padding-top: 97px }
+  .logo-gallery .spread h2 { font-size: 10vw }
+  .logo-offer h2 { font-size: 11.35vw }
+  .logo-tools { flex-direction: column; gap: 16px }
+  .logo-brands { gap: 0; justify-content: space-between; width: min(100%, 410px); font-size: clamp(16px, 4.5vw, 22px) }
+  .logo-brands label { gap: .34em }
+  .logo-brands img { width: 2.25em; height: 2.25em }
+  .logo-tools .logo-inks { width: min(100%, 345px) }
+  .logo-inks label { flex: 1 }
+  .logo-inks span { width: 100%; padding-inline: .55em }
+  .logo-note { grid-template-columns: 100%; gap: .75em }
+  .logo-faq #vragen { width: 100% }
+}
+@media (max-width: 560px) {
+  .logo-pair { grid-template-columns: 100% }
+  .logo-proof { aspect-ratio: 1.85 }
+  .logo-proof img { padding: 7% 16% }
+}
+@media (max-width: 369px) {
+  .logo-brands label { flex-direction: column; min-width: 25% }
+  .logo-brands img { width: 2.55em; height: 2.55em }
+}
+@media (hover: hover) and (pointer: fine) {
+  .logo-brands label:hover img { transform: translateY(-2px) rotate(-7deg) }
+  .logo-inks label:hover input:not(:checked) + span { background: #081d4310 }
+  .logo-faq summary:hover { color: var(--blue) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .logo-brands img { transition: transform .26s var(--out) }
+  .logo-inks span { transition: background-color .18s, color .18s }
+  /* De vorige inkt blijft zichtbaar tot de nieuwe laag eroverheen ligt. */
+  .logo-proof img {
+    clip-path: inset(0 100% 0 0);
+    transition: visibility 0s .28s, clip-path 0s .28s;
+  }
+}
+@media (forced-colors: active) {
+  .logo-inks :checked + span { outline: 2px solid Highlight; outline-offset: -3px }
+}
+
+.stickers{width:100%;aspect-ratio:1.04;position:relative;isolation:isolate}
+.stickers a{position:absolute;display:block;transform:rotate(var(--turn));filter:drop-shadow(0 5px 5px #030e2438) drop-shadow(0 13px 15px #030e2455)}
+.stickers a:focus-visible{outline-color:var(--ice)}
+.stickers [data-sticker=snuit]{width:56%;top:3%;left:.7%;--turn:-12deg;border-radius:50%}
+.stickers [data-sticker=spant]{width:43%;top:5%;right:2%;--turn:12deg;--delay:.08s;border-radius:6%}
+.stickers [data-sticker=sjees]{width:91%;top:47.2%;left:4%;--turn:-6deg;--delay:.16s}
+@media (prefers-reduced-motion:no-preference){
+ .stickers a{animation:druk .52s var(--out) var(--delay,0s) backwards;transition:transform .32s var(--out)}
+ @keyframes druk{from{transform:translateY(-13px) rotate(calc(var(--turn) + 9deg)) scale(1.09);opacity:.2}}
+ @media(hover:hover){
+  .stickers a:hover{transform:translateY(-7px) rotate(calc(var(--turn) * .55)) scale(1.055)}
+ }
+}
+/* The portfolio already supplies a toolbar and a link to the full page. */
+.in-portfolio {scroll-padding:0;background:var(--ice)}
+.in-portfolio .mast, .in-portfolio .skip, .in-portfolio main>section:not(.logo-gallery), .in-portfolio footer {display:none}
+.in-portfolio .logo-gallery {padding-block:clamp(20px,3vw,54px)}
+.in-portfolio .logo-gallery .spread {display:none}
+.in-portfolio #logos {scroll-margin:0}
+.in-portfolio .logo-note h3 {font-size:clamp(22px,2.4vw,36px)}
+.in-portfolio .logo-brands {display:none}
+.in-portfolio .logo-tools {justify-content:center}

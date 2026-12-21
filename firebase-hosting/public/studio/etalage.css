@@ -1,0 +1,68 @@
+/* Each mobile storefront wraps the front of a paper shopping bag. */
+.etalage{background:var(--ice);color:var(--navy);padding-block:var(--padding)}
+.etalage-lead{display:flex;align-items:end;justify-content:space-between;gap:1em;margin-bottom:clamp(62px,6.8vw,120px)}
+.etalage-lead h2{font-size:min(7vw,118px);letter-spacing:-.04em}
+.etalage-lead p{width:33%;max-width:39ch;line-height:1.35}
+.etalage-display{display:grid;grid-template-columns:64% 31%;justify-content:space-between;align-items:center}
+.etalage-rail{display:flex;isolation:isolate;align-items:end;justify-content:space-between}
+.etalage-rail:has(+ [hidden]){grid-column:1/-1;width:min(100%,1000px);margin-inline:auto}
+.etalage-choice{width:30%;display:flex;flex-direction:column;position:relative;padding-top:11%;outline-offset:6px;container-type:inline-size}
+.etalage-choice:first-child{--side:#6bb4f7;--edge:#173f9f;--pitch:-5deg;--face:#a8dbff}
+.etalage-choice:nth-child(2){--side:#e189ac;--edge:#801447;--pitch:0deg;--face:#f4afcd}
+.etalage-choice:nth-child(3){--side:#a7200e;--edge:#7e2110;--pitch:5deg;--face:#ca2a15}
+.etalage-choice[aria-pressed=true]{z-index:2}
+.etalage-choice::before{content:"";position:absolute;inset:auto -12% calc(44px + 8cqi) -10%;height:8%;background:radial-gradient(closest-side,#001a434d,transparent);transform:rotate(-1deg)}
+.etalage-bag{display:block;position:relative;isolation:isolate;width:88%;margin-left:-10%;aspect-ratio:1/1.76;background:var(--face);transform:rotate(var(--pitch));transform-origin:50% 80%;box-shadow:0 6cqi 8cqi -4cqi #122e5f47}
+.etalage-bag img{position:absolute;inset:0;height:100%;width:100%;object-fit:cover;object-position:top}
+.etalage-choice:nth-child(2) .etalage-bag{aspect-ratio:1/1.69}
+.etalage-choice:nth-child(3) .etalage-bag{aspect-ratio:1/1.54}
+.etalage-bag::before{content:"";position:absolute;inset:0 auto 0 100%;width:13%;background:linear-gradient(90deg,transparent 0%,#090a2544 47%,#080b2626 54%,#fff2 100%),linear-gradient(0deg,#0709193b,transparent 16%),var(--side);transform-origin:left;transform:skewY(-16deg);clip-path:polygon(0 0,100% 1%,100% 100%,0 100%)}
+.etalage-bag::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#fff1,transparent 26%,transparent 86%,#090a231c),linear-gradient(90deg,#090a2612,transparent 1%,transparent 99%,#fff3),linear-gradient(0deg,#03133224,transparent 5%,transparent 98%,#0001);pointer-events:none}
+.etalage-handle,.etalage-handle::before{position:absolute;height:23%;width:55%;bottom:99%;left:22%;border:3.3cqi solid var(--edge);border-bottom:0;border-radius:100cqi 100cqi 0 0;z-index:-1}
+.etalage-handle{box-shadow:inset 0 1cqi 1.4cqi #070e2f38,1.3cqi 1cqi 0 #03153626}
+.etalage-handle::before{content:"";width:100%;left:11%;bottom:0;height:100%;opacity:.6}
+.etalage-name{font-weight:770;font-size:clamp(13px,9cqi,26px);padding:.5em 0;line-height:1.1;min-height:44px;display:grid;place-items:center;letter-spacing:-.04em;margin-top:12cqi}
+.etalage-choice[aria-pressed=true] .etalage-name,.etalage-choice[href] .etalage-name{color:#0649bc;text-decoration:underline;text-decoration-thickness:.1em;text-underline-offset:.25em}
+.etalage-choice[aria-pressed=true] .etalage-bag{transform:translateY(-6%) scale(1.055)}
+.etalage-tag{position:absolute;right:-11%;top:-5%;background:var(--navy);color:white;display:grid;place-items:center;min-width:1.9em;height:1.9em;border-radius:100px;font-size:clamp(14px,10cqi,28px);font-weight:750;line-height:1;z-index:2}
+.etalage-slip{position:relative;padding:clamp(24px,2.4vw,47px);filter:drop-shadow(3px 14px 14px #061d411c);isolation:isolate;font-size:clamp(16px,1.28vw,23px)}
+.etalage-slip::before{content:"";position:absolute;inset:-1.3em 0;transform:rotate(2deg);background:#fcfdff;z-index:-1;mask:conic-gradient(from 135deg at 50% 0,#000 90deg,transparent 0) top left/16px 8px repeat-x,conic-gradient(from -45deg at 50% 100%,#000 90deg,transparent 0) bottom left/16px 8px repeat-x,linear-gradient(#000,#000) center/100% calc(100% - 15px) no-repeat}
+.etalage-slip h3{line-height:.98;font-size:clamp(30px,3vw,54px);letter-spacing:-.035em}
+.etalage-note p{line-height:1.35;margin-top:1em;min-height:4.05em}
+.etalage-item{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-block:1.3em;border-block:1.5px dashed #7e8ba6;font-weight:720;padding-block:.62em}
+.etalage-quantity{display:flex;align-items:center;position:relative;right:-.34em}
+.etalage-quantity button{min-width:44px;height:44px;border-radius:50%}
+.etalage-quantity button:disabled{opacity:.34;cursor:default}
+.etalage-quantity output{font-variant-numeric:tabular-nums;min-width:2ch;text-align:center}
+.etalage-slip .pill{width:100%}
+@media (hover:hover) and (pointer:fine){
+ .etalage-choice:hover .etalage-bag{transform:translateY(-7%) rotate(calc(var(--pitch) / 2)) scale(1.04)}
+ .etalage-quantity button:enabled:hover{background:var(--ice)}
+}
+@media (prefers-reduced-motion:no-preference){
+ .etalage-bag{transition:transform .35s var(--out)}
+ .etalage-tag:not([hidden]){animation:etalage-fill .3s var(--out)}
+ @keyframes etalage-fill{from{transform:scale(.7);opacity:.2}}
+}
+@media(max-width:1060px) and (min-width:851px){
+ .etalage-display{grid-template-columns:60% 35%}
+ .etalage-lead p{width:38%}
+ .etalage-lead h2{font-size:6.7vw}
+ .etalage-note p{min-height:5.4em}
+}
+@media(max-width:850px){
+ .etalage-lead{display:grid;gap:15px;margin-bottom:clamp(42px,10.5vw,86px)}
+ .etalage-lead h2{font-size:10.7vw}
+ .etalage-lead p{width:auto;max-width:44ch}
+ .etalage-display{grid-template-columns:100%;gap:35px;max-width:650px;margin:auto}
+ .etalage-rail{padding-inline:1.5%}
+ .etalage-slip{width:min(100%,520px);justify-self:center;padding:18px 22px}
+ .etalage-slip::before{inset:-.75em 0;transform:rotate(-1deg)}
+ .etalage-note p{min-height:4.05em;margin-top:.7em}
+ .etalage-item{margin-block:1em;padding-block:.36em}
+ .etalage-name{font-size:clamp(13px,13cqi,20px)}
+}
+@media(max-width:370px){
+ .etalage-note p{min-height:5.4em}
+ .etalage-slip{padding:16px}
+}

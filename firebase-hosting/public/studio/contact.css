@@ -1,0 +1,175 @@
+/* Gedeeld contactblok voor alle landingspagina's. */
+.jd-contact {
+  --post-ink: #081d43;
+  --post-blue: #1159e5;
+  --post-ice: #c4e7ff;
+  --post-paper: #e5f3ff;
+  --post-muted: #38536f;
+  --post-error: #9c1933;
+  color: var(--post-ice);
+  background: var(--post-ink);
+  padding-block: clamp(64px, 8.5vw, 160px);
+  font: 530 clamp(1rem, 1.42vw, 1.5rem)/1.44 'DM Sans', sans-serif;
+  letter-spacing: -.02em;
+}
+
+.jd-contact, .jd-contact * { box-sizing: border-box }
+.jd-contact :is(h2, p) { margin: 0 }
+.jd-contact :is(a, button, input, textarea) { scroll-margin-block: 100px 36px }
+.jd-contact :focus-visible { outline: 3px solid currentColor; outline-offset: 4px }
+.jd-contact__inner {
+  margin-inline: auto;
+  width: min(100% - clamp(22px, 4.6vw, 90px) * 2, 1600px);
+  display: grid;
+  grid-template-columns: 44% 52%;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.jd-contact__intro { container-type: inline-size }
+.jd-contact h2 {
+  color: inherit;
+  font: 900 min(5.6vw, 100px)/.87 Archivo, sans-serif;
+  font-size: 14.1cqw;
+  font-variation-settings: 'wdth' 78;
+  text-transform: uppercase;
+  letter-spacing: -.045em;
+  word-spacing: .08em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.jd-contact__intro p { max-width: 36ch; margin-top: 1.2em; text-wrap: pretty }
+.jd-contact a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  text-decoration-thickness: .075em;
+}
+.jd-contact .jd-contact__mail {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: .8em;
+  font-size: 1.17em;
+  font-weight: 760;
+}
+.jd-contact__mascot {
+  display: block;
+  width: min(65%, 360px);
+  height: auto;
+  margin: 1.45em 0 0 6%;
+}
+
+/* De schuine strepen zijn de rand van een luchtpostenvelop. */
+.jd-contact .contact-form {
+  --post-gap: clamp(18px, 1.6vw, 28px);
+  display: grid;
+  gap: var(--post-gap);
+  min-width: 0;
+  color: var(--post-ink);
+  background: repeating-linear-gradient(130deg,
+      var(--post-blue) 0 20px, transparent 20px 34px,
+      #80bbee 34px 54px, transparent 54px 68px)
+      top / 100% 10px no-repeat var(--post-paper);
+  border-radius: 14px;
+  padding: clamp(32px, 3.2vw, 58px) clamp(22px, 3vw, 54px) clamp(26px, 2.7vw, 48px);
+  font: 550 clamp(1rem, 1.22vw, 1.25rem)/1.38 'DM Sans', sans-serif;
+}
+.jd-contact .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--post-gap) }
+.jd-contact .form-field { min-width: 0; display: grid; gap: .45em; margin: 0; align-content: start }
+.jd-contact label { font-weight: 750 }
+.jd-contact label span { font-weight: 540; color: var(--post-muted) }
+.jd-contact :is(input, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: .77em .88em;
+  background: #fff;
+  color: var(--post-ink);
+  border: 1px solid #72879c;
+  border-radius: 8px;
+  font: 510 1em/1.45 'DM Sans', sans-serif;
+  letter-spacing: -.01em;
+}
+.jd-contact textarea { resize: vertical; min-height: 7em }
+.jd-contact input::placeholder { color: #536b83; opacity: 1 }
+.jd-contact :is(input, textarea):focus {
+  outline: 3px solid var(--post-blue);
+  outline-offset: 2px;
+  border-color: var(--post-blue);
+}
+.jd-contact :is(input, textarea):is(:user-invalid, [aria-invalid="true"]) { border-color: var(--post-error) }
+.jd-contact :is(.form-trap, .field-error:empty, .form-status:empty) { display: none }
+.jd-contact .contact-form p, .jd-contact .field-error {
+  max-width: none;
+  margin: 0;
+  font-size: max(.83em, 14px);
+  color: var(--post-muted);
+  font-weight: 520;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.jd-contact .contact-form a { display: inline; font-weight: 680 }
+.jd-contact .contact-form :is(.field-error, .is-error) { color: var(--post-error); font-weight: 650 }
+.jd-contact__action { display: flex; align-items: center; gap: var(--post-gap) }
+.jd-contact .form-submit {
+  display: inline-flex;
+  flex: none;
+  margin: 0;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 1em 1.5em;
+  border-radius: 100px;
+  border: none;
+  background: var(--post-blue);
+  color: white;
+  font: 770 1em/1.14 'DM Sans', sans-serif;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+.jd-contact .form-submit:focus-visible { outline-color: var(--post-ink) }
+.jd-contact .form-submit:disabled { background: #526785; opacity: 1; cursor: default }
+.jd-contact [aria-busy="true"] .form-submit { cursor: progress }
+
+@media (max-width: 960px) {
+  .jd-contact__inner { grid-template-columns: 39% 57% }
+  .jd-contact__action { align-items: start; flex-direction: column; gap: 12px }
+}
+@media (max-width: 800px) {
+  .jd-contact__inner { grid-template-columns: 100%; max-width: 640px; gap: 26px }
+  .jd-contact__intro { display: grid; grid-template-columns: 1fr 28%; align-items: center }
+  .jd-contact h2 { font-size: min(8.9vw, 64px); font-size: 10.1cqw }
+  .jd-contact__intro p { max-width: 43ch; margin-top: 1em }
+  .jd-contact__intro > :is(h2, p, a) { grid-column: 1 }
+  .jd-contact .jd-contact__mail { justify-self: start; margin-top: .4em }
+  .jd-contact__mascot { grid-column: 2; grid-row: 1 / 4; width: 100%; margin: 0 }
+  .jd-contact__action { flex-direction: row; align-items: center; gap: var(--post-gap) }
+}
+@media (max-width: 570px) {
+  .jd-contact__inner { gap: 18px; width: calc(100% - 28px) }
+  .jd-contact__intro { grid-template-columns: 1fr 31%; row-gap: 8px; margin-inline: 8px }
+  .jd-contact h2 { font-size: 12vw; font-size: 14.1cqw }
+  .jd-contact__intro > :is(h2, p) { grid-column: 1 / -1 }
+  .jd-contact__intro p { margin-top: .45em }
+  .jd-contact .jd-contact__mail { font-size: 1.05em; margin-top: 0 }
+  .jd-contact__mascot { grid-row: 3 }
+  .jd-contact .contact-form { padding: 30px 18px 22px }
+  .jd-contact .form-row { grid-template-columns: 100% }
+  .jd-contact__action { flex-direction: column; align-items: stretch; gap: 10px; text-align: center }
+}
+@media (scripting: none) {
+  .jd-contact .jd-contact__action :is(.form-submit, .form-status) { display: none }
+}
+@media (hover: hover) {
+  .jd-contact a:hover { color: white }
+  .jd-contact .contact-form a:hover { color: var(--post-blue) }
+  .jd-contact .form-submit:enabled:hover { background: var(--post-ink) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .jd-contact .form-submit { transition: background-color .18s ease, transform .15s ease }
+  .jd-contact .form-submit:enabled:active { transform: scale(.98) }
+  .jd-contact__mascot { transition: transform .42s cubic-bezier(.16, 1, .3, 1) }
+  .jd-contact__inner:has(.contact-form:focus-within) .jd-contact__mascot { transform: translateX(4%) rotate(5deg) }
+}

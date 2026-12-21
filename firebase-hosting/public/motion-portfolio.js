@@ -2,12 +2,19 @@
 (() => {
  const grid=document.querySelector('#motion-grid');if(!grid)return;
  const emails=window.COLLECTION||[];
- const websiteInfo=[['mos','MOS','Tuinstudio','#b8c3a6'],['korst','KORST','Bakkerij','#e8d894'],['noord','NOORD','Fietsenwerkplaats','#b6c4c6'],['coupe','COUPE','Kapsalon','#e5d5d1']];
- const websites=websiteInfo.map(([id,brand,industry,bg])=>({id,brand,industry,bg,kind:'website',type:'Webdesign & development',src:["mos","noord","korst","coupe"].includes(id)?`/previews/${id}-studio.jpg`:`/website-concepten/shared/previews/${id}.png`,url:`/website-concepten/${id}/?design=studio`}));
+ const websiteInfo=[["korst", "Korst", "Bakkerij"], ["mos", "Mos", "Tuinstudio"], ["noord", "Noord", "Fietswerkplaats"], ["coupe", "Coupe", "Haarstudio"], ["luwte", "Luwte", "Architectenbureau"], ["atelier-faye", "Atelier Faye", "Bloemenwinkel"], ["slowday", "Slowday", "Koffiewinkel"]];
+ const websites=websiteInfo.map(([id,brand,industry])=>({
+   id, brand, industry, kind:'website', type:'Webdesign',
+   src:'/mailstudio/beeld/'+id+'-1440.jpg',url:'/mailstudio/sites/'+id+'.html'
+ }));
  const previousEmailProjects=[{"id": "squeeze-peach", "brand": "Squeeze", "industry": "Drinks", "type": "Productlancering", "kind": "email", "src": "/previews/squeeze-peach.jpg", "url": "/emails/squeeze-peach.html", "bg": "#feddb3"}, {"id": "squeeze-welcome", "brand": "Squeeze", "industry": "Drinks", "type": "Welkom", "kind": "email", "src": "/previews/squeeze-welcome.jpg", "url": "/emails/squeeze-welcome.html", "bg": "#feddb3"}, {"id": "squeeze-serve", "brand": "Squeeze", "industry": "Drinks", "type": "Productverhaal", "kind": "email", "src": "/previews/squeeze-serve.jpg", "url": "/emails/squeeze-serve.html", "bg": "#feddb3"},{id:'studio-noord',brand:'NOORD',industry:'Fietsenwerkplaats',type:'Campagneconcept',kind:'email',src:'/previews/studio-noord.jpg',url:'/emails/studio-noord.html',bg:'#d8e0d7'},{id:'studio-korst',brand:'KORST',industry:'Bakkerij',type:'Campagneconcept',kind:'email',src:'/previews/studio-korst.jpg',url:'/emails/studio-korst.html',bg:'#e6d6a7'}];
  const emailProjects=[...(window.STUDIO_EMAILS||[]).map(m=>({id:m.id,brand:m.brandName,industry:m.category,type:m.flow,kind:"email",src:m.preview,url:m.url,bg:m.bg,reference:m.reference})),...previousEmailProjects];
  const graphicProjects=[{id:'merkidentiteiten',brand:'Merkidentiteiten',industry:'MOS · KORST · COUPE',type:'Logo’s & huisstijl',kind:'graphic',src:'/ontwerpen/assets/merkidentiteiten.svg',url:'/ontwerpen/merkidentiteiten.html',bg:'#e8ece5'},{id:'korst-poster',brand:'KORST',industry:'Poster',type:'Posterconcept',kind:'graphic',src:'/ontwerpen/assets/korst-poster.svg',url:'/ontwerpen/korst-poster.html',bg:'#dce3f3'},{id:'coupe-poster',brand:'COUPE',industry:'Typografie',type:'Posterconcept',kind:'graphic',src:'/ontwerpen/assets/coupe-poster.svg',url:'/ontwerpen/coupe-poster.html',bg:'#daddd7'}];
- const projects=[websites[0],emailProjects[0],graphicProjects[0],websites[1],emailProjects[6],graphicProjects[1],websites[2],emailProjects[1],websites[3],emailProjects[7],graphicProjects[2],emailProjects[2],...emailProjects.filter((_,i)=>![0,6,1,7,2].includes(i))];
+ const logos=[['sjees','Sjees','Rolschaatsbaan'],['snuit','Snuit','Hondentrimsalon'],['spant','Spant','Meubelatelier']].map(([id,brand,industry])=>({
+   id:'logo-'+id,brand,industry,kind:'graphic',type:'Logodesign',src:'/studio/logos/'+id+'-werk.svg',
+   url:'/logodesign?merk='+id+'#logos'
+ }));
+ const projects=[websites[0],emailProjects[0],logos[0],websites[1],emailProjects[6],graphicProjects[1],websites[2],emailProjects[1],websites[3],emailProjects[7],graphicProjects[2],emailProjects[2],logos[1],graphicProjects[0],logos[2],...websites.slice(4),...emailProjects.filter((_,i)=>![0,6,1,7,2].includes(i))];
  const referenceNote=document.createElement('p');referenceNote.className='email-reference-note';document.querySelector('.viewer-controls').after(referenceNote);
  const conceptLabel=p=>p.kind==='website'?'websiteconcept':p.kind==='graphic'?'grafisch ontwerp':'e-mailconcept';
  const params=new URLSearchParams(location.search);let kind=params.get('kind')||'all';if(!['all','website','email','graphic'].includes(kind))kind='all';
@@ -24,12 +31,12 @@
   const shown=visible.slice(0,limit);
   for(const project of shown){
    const article=document.createElement('article');article.className='portfolio-card';
-   const button=document.createElement('button');button.className='portfolio-preview';button.type='button';button.dataset.type=project.kind;button.setAttribute('aria-label',`Bekijk ${project.brand}: ${project.type}`);button.style.background=project.bg||'#d5d8ce';
+   const button=document.createElement('button');button.className='portfolio-preview';button.type='button';button.dataset.type=project.type==='Logodesign'?'logo':project.kind;button.setAttribute('aria-label',`Bekijk ${project.brand}: ${project.type}`);button.style.background=project.bg||'#d5d8ce';
    const image=document.createElement('img');image.src=project.src;image.alt=`${project.brand}: zelfstandig ${conceptLabel(project)}`;image.loading='lazy';image.decoding='async';image.width=project.kind==='website'?960:600;image.height=project.kind==='website'?720:1385;
-   const open=document.createElement('span');open.className='work-open';open.setAttribute('aria-hidden','true');const icon=document.createElement('i');icon.className='icon';open.append(icon);button.append(image,open);
+   button.append(image);
    button.addEventListener('click',()=>openProject(visible.indexOf(project),button));
    const meta=document.createElement('div');meta.className='work-meta';const title=document.createElement('h2');title.textContent=project.brand;const type=document.createElement('span');type.textContent=project.kind==='website'?'Websiteconcept':project.kind==='graphic'?project.type:'E-mailconcept';meta.append(title,type);
-   const subtitle=document.createElement('p');subtitle.className='portfolio-subtitle';subtitle.textContent=`${project.industry} · ${project.type}`;article.append(button,meta,subtitle);grid.append(article);
+   const subtitle=document.createElement('p');subtitle.className='portfolio-subtitle';subtitle.textContent=`${project.industry}`;article.append(button,meta,subtitle);grid.append(article);
   }
   filters.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.kind===kind)));
   count.textContent=`${shown.length} van ${visible.length} ontwerpen`;more.hidden=shown.length>=visible.length;

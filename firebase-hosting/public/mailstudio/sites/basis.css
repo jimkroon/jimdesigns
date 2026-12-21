@@ -1,0 +1,84 @@
+@font-face{font-family:Archivo;src:url(../media/archivo.woff2);font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:DM;src:url(../media/dm-sans.woff2);font-weight:100 1000;font-display:swap}
+@font-face{font-family:Bodoni;src:url(beeld/bodoni.ttf);font-weight:400 900;font-display:swap}
+@font-face{font-family:Didot;src:url(beeld/didot.ttf);font-display:swap}
+@font-face{font-family:Oswald;src:url(beeld/oswald.ttf);font-weight:200 700;font-display:swap}
+:root{--edge:clamp(22px,5vw,110px);--ease:cubic-bezier(.23,1,.32,1);font:500 clamp(16px,1.3vw,23px)/1.44 DM,sans-serif;letter-spacing:-.02em;color:var(--ink);background:var(--paper);scrollbar-color:var(--ink) var(--paper)}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure{margin:0}
+::selection{background:var(--ink);color:var(--paper)}
+h1,h2,h3{line-height:.98;letter-spacing:-.04em;text-wrap:balance}
+p{max-width:45ch;text-wrap:pretty}
+img{display:block;width:100%;height:100%;object-fit:cover}
+a,button{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:44px;font:inherit;letter-spacing:inherit;text-decoration:none;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:disabled{opacity:.42;cursor:default}
+button,a,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+summary{cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+button,input,textarea{font:inherit}
+textarea,input{background:transparent;color:inherit;border:1px solid currentColor;padding:14px;border-radius:0;width:100%;display:block;margin:10px 0}
+textarea{resize:vertical;min-height:90px}
+label{display:block}
+nav{display:flex;align-items:center;gap:2.5vw;padding:1.55vw var(--edge);position:relative;z-index:1;font-size:clamp(15px,1.18vw,22px);font-weight:650}
+nav a:first-child{margin-right:auto;line-height:1}
+nav a:last-child{text-align:center}
+.flow{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1.22em}
+.cta{padding:.86em 1.5em;background:var(--ink);color:var(--paper);font-weight:680;line-height:1.2}
+.cta:focus-visible{outline-color:var(--ink)}
+.arrow{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+footer{display:flex;justify-content:space-between;align-items:center;gap:8px 36px;padding:24px var(--edge);font-size:max(15px,.8rem);flex-wrap:wrap}
+footer a{text-decoration:underline;text-underline-offset:.25em}
+.panel{padding:7vw var(--edge)}
+.panel h2{align-self:start;font-size:clamp(38px,5.3vw,110px)}
+.summary{font-size:max(.82rem,15px)}
+dialog{border:none;background:var(--paper);color:var(--ink);width:min(92vw,535px);padding:clamp(24px,4.2vw,64px)}
+dialog::backdrop{background:rgb(8 10 16/.68)}
+dialog p{margin:20px 0;font-size:18px;overflow-wrap:anywhere;white-space:pre-line}
+dialog h2{font-size:clamp(32px,3vw,52px)}
+dialog small{display:block;font-size:15px;margin-bottom:26px}
+html:has(dialog[open]){overflow:hidden}
+@media(min-width:781px){.cover{min-height:max(52vw,94svh)}}
+@media(max-width:780px){
+ nav{padding-block:14px;gap:20px}
+ nav a:not(:first-child,:last-child){display:none}
+ .panel{padding-block:54px}
+ footer{flex-direction:column;align-items:flex-start;font-size:14px}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not(:has(:focus-visible)){scroll-behavior:smooth}
+ button,a,.arrow{transition:transform .22s var(--ease),opacity .16s}
+ button:not([disabled]):active,.cta:active{transform:scale(.97)}
+ @media(hover:hover) and (pointer:fine){
+ nav a:not(:first-child,:last-child):hover{text-decoration:underline;text-underline-offset:.35em}
+ a:hover .arrow,button:hover .arrow{transform:translateX(14%)}
+ .cta:hover{transform:translateY(-2px)}
+ }
+}
+
+/* These project pages are standalone. Keep keyboard navigation and local previews usable in narrow frames. */
+.skip{position:absolute;z-index:5;left:var(--edge);top:10px;padding:10px 16px;background:var(--paper);color:var(--ink)}
+.skip:not(:focus){transform:translateY(calc(-100% - 20px));transition:none}
+[hidden],input[type=hidden]{display:none!important}
+:root{scroll-padding-top:8px}
+dialog{max-block-size:calc(100dvh - 26px);overscroll-behavior:contain}
+dialog h2{overflow-wrap:anywhere;line-height:1.04}
+dialog h2:focus{outline:none}
+dialog p{max-height:42dvh;overflow-y:auto;line-height:1.4}
+dialog p:not(:focus-visible){outline:none}
+dialog button{min-width:100px}
+button[data-item]{min-width:44px}
+button[data-item][aria-pressed=true]:focus-visible{outline-color:var(--ink)}
+.tour button[data-item][aria-pressed=true]:focus-visible{outline-color:currentColor}
+@media (max-width:375px){
+  dialog h2{font-size:clamp(25px,8.5vw,31px)}
+  dialog p{font-size:16px}
+}
+@media (prefers-reduced-motion:no-preference){
+  dialog[open]{animation:open-preview .2s var(--ease)}
+  dialog[open]::backdrop{animation:dim-preview .16s ease-out}
+  .details p.selected,.vragen p.selected{animation:show-choice .18s var(--ease)}
+  button[data-item]{transition:transform .2s var(--ease),background-color .18s,border-color .18s,color .18s}
+  @keyframes open-preview{from{opacity:0;transform:translateY(6px) scale(.99)}}
+  @keyframes dim-preview{from{opacity:0}}
+  @keyframes show-choice{from{opacity:.55;transform:translateY(3px)}}
+}

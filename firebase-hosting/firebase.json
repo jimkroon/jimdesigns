@@ -46,6 +46,81 @@
         "source": "/notas/index.php",
         "destination": "/notas/",
         "type": 301
+      },
+      {
+        "source": "/emailmarketing-uitbesteden.html",
+        "destination": "/emailmarketing",
+        "type": 301
+      },
+      {
+        "source": "/emailmarketing.html",
+        "destination": "/emailmarketing",
+        "type": 301
+      },
+      {
+        "source": "/emailmarketing/",
+        "destination": "/emailmarketing",
+        "type": 301
+      },
+      {
+        "source": "/webdesign",
+        "destination": "/website-laten-maken.html",
+        "type": 301
+      },
+      {
+        "source": "/webdesign/",
+        "destination": "/website-laten-maken.html",
+        "type": 301
+      },
+      {
+        "source": "/website-concepten/atelier-faye{,/,/index.html}",
+        "destination": "/mailstudio/sites/atelier-faye.html",
+        "type": 301
+      },
+      {
+        "source": "/website-concepten/luwte{,/,/index.html}",
+        "destination": "/mailstudio/sites/luwte.html",
+        "type": 301
+      },
+      {
+        "source": "/website-concepten/korst{,/,/index.html}",
+        "destination": "/mailstudio/sites/korst.html",
+        "type": 301
+      },
+      {
+        "source": "/website-concepten/noord{,/,/index.html}",
+        "destination": "/mailstudio/sites/noord.html",
+        "type": 301
+      },
+      {
+        "source": "/website-concepten/mos{,/,/index.html}",
+        "destination": "/mailstudio/sites/mos.html",
+        "type": 301
+      },
+      {
+        "source": "/website-concepten/coupe{,/,/index.html}",
+        "destination": "/mailstudio/sites/coupe.html",
+        "type": 301
+      },
+      {
+        "source": "/logodesign.html",
+        "destination": "/logodesign",
+        "type": 301
+      },
+      {
+        "source": "/logodesign/",
+        "destination": "/logodesign",
+        "type": 301
+      },
+      {
+        "source": "/bedankt.html",
+        "destination": "/bedankt",
+        "type": 301
+      },
+      {
+        "source": "/bedankt/",
+        "destination": "/bedankt",
+        "type": 301
       }
     ],
     "headers": [
@@ -131,6 +206,77 @@
             "value": "default-src 'self'; script-src 'self' https://www.google.com https://www.gstatic.com; connect-src 'self' https://jimdesigns-revenue.revenue-worker.workers.dev https://*.googleapis.com https://www.google.com; frame-src https://www.google.com https://recaptcha.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
           }
         ]
+      },
+      {
+        "source": "/emailmarketing",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/mailstudio/**/*.html",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, follow"
+          }
+        ]
+      },
+      {
+        "source": "/vnv",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, follow"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/logodesign",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/bedankt",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-store"
+          },
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, follow"
+          }
+        ]
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "/emailmarketing",
+        "destination": "/emailmarketing.html"
+      },
+      {
+        "source": "/logodesign",
+        "destination": "/logodesign.html"
+      },
+      {
+        "source": "/vnv",
+        "destination": "/404.html"
+      },
+      {
+        "source": "/bedankt",
+        "destination": "/bedankt.html"
       }
     ]
   }

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Kies een onderdeel en leg je vraag voor aan Fietswerkplaats Noord. Fictief ontwerp van JimDesigns.">
+<meta name="robots" content="noindex"><title>Noord | Fietswerkplaats | Ontwerp van JimDesigns</title>
+<link rel="stylesheet" href="basis.css"><link rel="stylesheet" href="noord.css">
+<script defer src="demo.js"></script><script defer src="noord.js"></script></head><body>
+<a class="skip" href="#werkplaats">Kies een reparatie</a>
+<main id="boven">
+<header class="cover">
+<nav aria-label="Fiets"><a href="#boven" class="brand" aria-label="Noord">
+<svg viewBox="0 0 74 40" fill="currentColor" aria-hidden="true"><path d="M1 38 16 2h13l6 17 7-17h11L38 38H26l-7-17-7 17zM44 38 59 2h14L58 38z"/></svg>NOORD</a>
+<a href="#werkplaats">Reparaties</a><a href="#service">De werkplaats</a><a class="cta" href="#werkplaats">Reparatie aanvragen</a></nav>
+<div class="stage">
+<div class="message">
+<h1>Fiets<br>kapot?</h1>
+<p>Van lekke band tot versleten ketting.<br>Fietswerkplaats Noord helpt je weer op weg.</p>
+</div>
+<figure><img fetchpriority="high" src="beeld/noord/detail.jpg" alt="Monteur aan het werk aan een achterwiel">
+<svg class="stamp" viewBox="0 0 200 200" aria-hidden="true">
+<defs><path id="round" d="M100 100m-73 0a73 73 0 1 1 146 0a73 73 0 1 1 -146 0"/></defs>
+<circle cx="100" cy="100" r="99" fill="var(--green)"/>
+<circle cx="100" cy="100" r="62" fill="none" stroke="currentColor" stroke-width="2.5"/>
+<text><textPath href="#round" textLength="459">FIETSWERKPLAATS • NOORD • </textPath></text>
+<g fill="currentColor" transform="translate(51 74) scale(1.33)"><path d="M1 38 16 2h13l6 17 7-17h11L38 38H26l-7-17-7 17zM44 38 59 2h14L58 38z"/></g></svg>
+</figure>
+</div>
+<div class="shortcuts">
+<strong>Wat hapert er?</strong>
+<a href="#werkplaats" data-choose="0">
+<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" stroke-width="4"/><circle cx="32" cy="32" r="22.5"/><path d="M32 9v46M9 32h46M16 16l32 32M16 48l32-32M21 12l22 40M21 52l22-40M12 21l40 22M12 43l40-22" stroke-width="1.5"/><circle cx="32" cy="32" r="4" fill="var(--ink)"/></svg>Band</a>
+<a href="#werkplaats" data-choose="1">
+<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M31 5A27 27 0 1 0 59 33H41V16H30ZM29 13A19 19 0 1 0 51 35M32 25a7 7 0 1 0 .01 14A7 7 0 0 0 32 25zM19 18l8 9M14 39l11-5M33 51V40M46 44l-9-7"/><path d="M37 3Q59 7 62 28H47L46 16H37Z" fill="currentColor"/></svg>Remmen</a>
+<a href="#werkplaats" data-choose="2">
+<svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-36 32 32)"><path d="M0 32a10 10 0 0 1 13-9q6 2 14 0a10 10 0 1 1 0 18q-8-2-14 0A10 10 0 0 1 0 32ZM53 22a10 10 0 1 1 0 20q-8-3-18 0a10 10 0 1 1 0-20q10 3 18 0Z"/><circle cx="10" cy="32" r="3"/><circle cx="32" cy="32" r="3"/><circle cx="54" cy="32" r="3"/></g></svg>Ketting</a>
+</div></header>
+<form method="dialog" class="panel" id="werkplaats" data-demo data-select>
+<div><h2>Wat merk je<br>onderweg?</h2><p>Kies een onderdeel en vertel wat er gebeurt. Zo weet de monteur waar hij moet beginnen.</p></div>
+<div class="ticket">
+<div class="bar" role="group" aria-label="Onderdeel"><button type="button" data-item>Band</button><button type="button" data-item>Remmen</button><button type="button" data-item>Ketting</button></div>
+<input type="hidden" name="Onderdeel">
+<label>Type fiets<select name="Fiets"><option>Stadsfiets</option><option>Elektrische fiets</option><option>Racefiets</option><option>Mountainbike</option><option>Bakfiets</option><option>Anders</option></select></label>
+<div class="vragen" id="vragen" aria-live="polite"><p data-frame class="selected">Loopt je band langzaam leeg of staat hij meteen plat?</p><p data-frame>Piept je rem, loopt hij aan of moet je hard knijpen?</p><p data-frame>Hoor je een tik tijdens het fietsen of slaat de ketting over?</p></div>
+<textarea aria-labelledby="vragen" name="Klacht" required maxlength="250"></textarea>
+<button type="submit" class="cta">Bekijk je verzoek</button></div></form>
+<section id="service">
+<video preload="none" playsinline controls muted poster="beeld/noord/hero-video-poster.jpg" src="../../website-concepten/noord/assets/hero-video.mp4" aria-label="Een monteur sleutelt aan een fiets in de werkplaats"></video>
+<div><h2>Op de<br>werkbank.</h2>
+<p>We kijken samen naar je fiets. Voor we onderdelen vervangen, vertellen we wat we hebben gevonden en wat de reparatie kost.</p>
+<a class="cta" href="#werkplaats">Bespreek je fiets</a></div></section>
+</main>
+<footer><span>Fictief bedrijf. Dit is een ontwerp van JimDesigns.</span><a href="/#project-noord">Terug naar JimDesigns</a></footer>
+<dialog aria-labelledby="outcome" aria-describedby="overzicht"><h2 id="outcome" tabindex="-1" autofocus>Je reparatieverzoek</h2><p id="overzicht" tabindex="0"></p><small>Dit is een voorbeeld. Je gegevens blijven in deze pagina en er is niets verstuurd.</small><form method="dialog"><button class="cta">Terug</button></form></dialog>
+</body></html>

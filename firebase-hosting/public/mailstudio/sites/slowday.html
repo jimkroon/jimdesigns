@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <meta name="theme-color" content="#a7d8ff">
+  <title>Slowday Espresso · Hele koffiebonen van Slowday</title>
+  <meta name="description" content="Slowday Espresso met tonen van chocolade en hazelnoot. Een fictieve koffiebranderij en voorbeeldshop van JimDesigns.">
+  <link rel="preload" href="../media/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="slowday.css">
+  <script defer src="slowday.js"></script>
+</head>
+<body id="boven">
+  <a class="skip" href="#koffie">Naar de koffie</a>
+  <header>
+    <nav aria-label="Winkel">
+      <a href="#koffie">Onze koffie</a>
+      <a href="#zetten">Zetadvies</a>
+    </nav>
+    <a class="brand" href="#boven" aria-label="Slowday, naar boven">slowday.</a>
+    <button class="open" aria-haspopup="dialog" aria-controls="tas">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 10h22l2 19H3Z"/><path d="M11 13V8a5 5 0 1 1 10 0v5"/></svg>
+      <span><span class="large">Mijn </span><span class="case">tas</span> (<span id="count">0</span>)</span>
+    </button>
+  </header>
+  <main>
+    <section id="koffie" class="hero" aria-labelledby="product">
+      <svg class="hills" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="var(--cream)" d="M0 142Q235 215 483 157C872 52 1146 -14 1440 45V300H0Z"/>
+        <path fill="var(--yellow)" d="M0 52C545 -61 949 326 1440 118V300H0Z"/>
+      </svg>
+      <div class="art">
+        <svg class="world" viewBox="0 0 800 720" aria-hidden="true">
+          <defs>
+            <path id="cloud" d="M0 81A37 37 0 0 1 49 50A63 63 0 0 1 170 44A41 41 0 0 1 230 81Z"/>
+            <path id="spark" d="M0-31C1-13 9-2 24 0C9 2 1 13 0 31C-1 13-9 2-24 0C-9-2-1-13 0-31"/>
+            <g id="bean">
+              <ellipse rx="39" ry="25" fill="var(--cream)" stroke="currentColor" stroke-width="4"/>
+              <path d="M-39 1C-11-18 8 21 38-3" fill="none" stroke="currentColor" stroke-width="4"/>
+            </g>
+            <path id="ray" d="M-10-113 0-146 10-113Z"/>
+            <g id="rays"><use href="#ray"/><use href="#ray" transform="rotate(18)"/><use href="#ray" transform="rotate(36)"/><use href="#ray" transform="rotate(54)"/><use href="#ray" transform="rotate(72)"/></g>
+          </defs>
+          <g class="air" fill="var(--cream)">
+            <use href="#cloud" transform="translate(-84 114) scale(.93)"/>
+            <use href="#cloud" transform="translate(671 248) scale(1.15)"/>
+            <use href="#cloud" transform="translate(719 395) scale(.5)"/>
+          </g>
+          <g transform="translate(602 161) rotate(12)" fill="var(--yellow)" stroke="currentColor" stroke-width="4" stroke-linejoin="round">
+            <g class="rays">
+              <use href="#rays"/><use href="#rays" transform="rotate(90)"/><use href="#rays" transform="rotate(180)"/><use href="#rays" transform="rotate(270)"/>
+            </g>
+            <circle r="104"/>
+            <g fill="currentColor" stroke="none"><ellipse cx="-18" cy="-6" rx="8.5" ry="22"/><ellipse cx="28" cy="-6" rx="8.5" ry="22"/></g>
+            <path fill="none" stroke-linecap="round" stroke-width="6" d="M-34 25Q6 77 48 24M-39 31l11-12m71 0 11 12"/>
+          </g>
+          <g fill="currentColor">
+            <use href="#spark" transform="translate(202 86) scale(.63)"/>
+            <use href="#spark" transform="translate(83 465) scale(1.17)"/>
+            <use href="#spark" transform="translate(115 495) scale(.46)"/>
+            <use href="#spark" transform="translate(670 502) scale(.88)"/>
+            <use href="#spark" fill="var(--cream)" transform="translate(89 270) scale(.58)"/>
+          </g>
+          <g class="drift">
+            <use href="#bean" transform="translate(141 341) rotate(-35) scale(.89)"/>
+            <use href="#bean" transform="translate(615 392) rotate(42) scale(.67)"/>
+          </g>
+          <ellipse cx="362" cy="650" rx="255" ry="17" fill="currentColor"/>
+        </svg>
+        <img class="pouch" src="../slowday.webp" alt="Gele zak Slowday Espresso met 250 g hele koffiebonen" fetchpriority="high">
+      </div>
+      <div class="copy">
+        <h1 id="product"><span class="slogan" lang="en">Take it<br><em>slow.</em></span> Slowday Espresso <span class="weight">· 250 g</span></h1>
+        <p class="flavour">Hele bonen met tonen van chocolade en hazelnoot.</p>
+        <div class="buy">
+          <div class="step" role="group" aria-label="Aantal zakken">
+            <button type="button" class="minus" aria-label="Eén zak minder" disabled>−</button>
+            <output id="quantity" aria-label="Gekozen aantal">1</output>
+            <button type="button" class="plus" aria-label="Eén zak meer">+</button>
+          </div>
+          <button type="button" class="cta add" aria-haspopup="dialog" aria-controls="tas">In mijn tas <span id="cost">€ 12,50</span></button>
+        </div>
+        <p class="limit" hidden>Er passen maximaal 99 zakken in je tas.</p>
+        <noscript>Schakel JavaScript in om de tas te proberen.</noscript>
+      </div>
+    </section>
+    <section id="zetten" class="guide" aria-labelledby="recipe">
+      <div class="measure">
+        <h2 id="recipe">Eerst koffie.</h2>
+        <p>Voor een dubbele espresso beginnen we met twee gram espresso per gram bonen. Hoeveel past er in je filterbakje?</p>
+        <label for="dose">Gemalen koffie <output for="dose" id="grams">18 g</output></label>
+        <input id="dose" type="range" min="14" max="22" step="1" value="18">
+        <div class="scale" aria-hidden="true"><span>14 g</span><span>16 g</span><span>18 g</span><span>20 g</span><span>22 g</span></div>
+        <p class="amount" aria-live="polite">Stop bij <strong id="drink">36 g</strong> in je kop.<br>Met één zak zet je <strong id="cups">13 dubbele espresso’s.</strong></p>
+      </div>
+      <img src="../ontwerpen/slowday/op-stap.webp" alt="Een vrolijke koffiemok op gele sneakers zwaait naar je." width="600" height="430">
+    </section>
+    <section class="advice" aria-labelledby="grounds">
+      <div class="still"><img src="../ontwerpen/slowday/kopje.jpg" alt="Een kop koffie met de bonen uit de molen"></div>
+      <div class="tips">
+        <h2 id="grounds">Nog een kop?</h2>
+        <details>
+          <summary>Hoe fijn maal ik de bonen?</summary>
+          <p>Begin met een fijne maling. Loopt het water snel door en smaakt je espresso slap? Maal dan een standje fijner. Druppelt de koffie maar net uit de machine, probeer dan iets grover te malen.</p>
+        </details>
+        <details>
+          <summary>Wat proef je in de espresso?</summary>
+          <p>Neem eerst een slokje zonder melk. Proef je de volle smaak van chocolade? Laat de espresso even afkoelen en probeer de zachte smaak van hazelnoot te herkennen.</p>
+        </details>
+        <details>
+          <summary>Hoe bewaar ik de koffie?</summary>
+          <p>Sluit de zak na iedere schep en bewaar hem in een donkere, koele kast. Maal steeds alleen wat je voor je volgende kop nodig hebt.</p>
+        </details>
+        <a href="#koffie">Terug naar Slowday Espresso</a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <a class="brand" href="#boven" aria-label="Slowday, naar boven">slowday.</a>
+    <p>Een fictieve koffiewinkel van JimDesigns.</p>
+    <a href="/#slowday">Terug naar JimDesigns</a>
+  </footer>
+
+  <dialog id="tas" aria-labelledby="basket-title" aria-describedby="demo">
+    <div class="tray">
+      <div class="bar">
+        <h2 id="basket-title">Mijn tas</h2>
+        <button class="close" aria-label="Tas sluiten" autofocus>
+          <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 3l16 16M19 3 3 19"/></svg>
+        </button>
+      </div>
+      <div class="empty">
+        <img src="../ontwerpen/slowday/espresso.webp" alt="" width="220" height="204">
+        <p>Je tas is nog leeg.</p>
+      </div>
+      <div class="items" hidden>
+        <div class="item">
+          <img src="../slowday.webp" alt="">
+          <div>
+            <h3>Slowday Espresso</h3>
+            <p>Hele bonen · 250 g</p>
+            <p>€ 12,50 per zak</p>
+            <div class="step" role="group" aria-label="Zakken in je tas">
+              <button type="button" class="minus" aria-label="Eén zak uit de tas">−</button>
+              <output id="inbag" aria-label="Zakken in je tas">1</output>
+              <button type="button" class="plus" aria-label="Eén zak extra in de tas">+</button>
+            </div>
+            <button class="remove">Verwijderen</button>
+          </div>
+        </div>
+        <p class="total" aria-live="polite">Totaal <strong id="subtotal"></strong></p>
+      </div>
+      <div class="end">
+        <p id="demo">Dit is een voorbeeldshop van JimDesigns. Je kunt hier geen bestelling plaatsen of betalen.</p>
+        <button class="cta back">Terug naar de koffie</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

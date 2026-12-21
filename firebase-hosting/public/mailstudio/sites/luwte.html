@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Kijk binnen bij een huis om de tuin, een ontwerp van architectenstudio Luwte. Fictief ontwerp van JimDesigns.">
+<meta name="robots" content="noindex"><title>Luwte | Architectuur | Ontwerp van JimDesigns</title>
+<link rel="stylesheet" href="basis.css"><link rel="stylesheet" href="luwte.css">
+<script defer src="demo.js"></script><script defer src="luwte.js"></script></head><body>
+<a class="skip" href="#studio">Naar de studio</a>
+<main id="boven">
+<header data-select>
+<nav aria-label="Architectuur">
+<a href="#boven"><svg viewBox="0 0 74 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 61V14L32 2V46L72 31V43L24 62ZM10 54L23 49V16L10 21ZM37 39V14L46 10V36ZM51 34V8L60 5V31Z"/></svg>Luwte</a>
+<a href="#studio">Studio</a><a href="#contact">Een huis bespreken</a>
+</nav>
+<figure>
+<img class="selected" data-frame src="beeld/luwte/hero.jpg" alt="Lage bakstenen woning in een zonnige tuin">
+<img data-frame src="beeld/luwte/project-garden.jpg" alt="Beschut terras onder de overhangende bakstenen gevel">
+<img data-frame src="beeld/luwte/project-interior.jpg" alt="Vanuit de zithoek kijkt de bewoner de tuin in">
+</figure>
+<div class="intro">
+<h1>Huis om<br>de <i>tuin.</i></h1>
+<div class="views">
+<svg class="plan" viewBox="0 0 386 196" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1" aria-hidden="true">
+ <g opacity=".78">
+ <path d="M20 88L159 19L354 99L327 115L280 92L220 124L103 74L55 103Z"/>
+ <path d="M20 88V119L55 135L103 108L220 160L280 127L327 149L354 133V99M55 103V135M103 74V108M220 124V160M280 92V127M327 115V149"/>
+ <path d="M20 94L55 110L103 81L220 132L280 100L327 122L354 106M62 131V106M94 113V87M115 113V86M128 119V92M152 130V102M176 140V113M200 151V123M214 157V130M227 156V128M251 143V115M276 129V102M300 136V109M321 146V119M55 131L103 104L220 156L280 123L327 145"/>
+ <path d="M113 112L71 136L189 189L282 139L273 134M113 120L182 150M151 161L181 143M209 166L258 140M233 50L172 83L129 65L192 34"/>
+ <path d="M41 78L176 10M131 7L360 101M32 126L182 193M255 86L379 139M111 69L18 121M357 131L279 176M151 177L238 131" stroke-dasharray="4 4" opacity=".8"/>
+ <path d="M145 149V111M144 137L138 128M145 130L152 119M144 111C129 97 108 129 136 136C158 150 178 117 151 110Z"/>
+ </g>
+ <path class="zone" d="M20 88L55 103V135L20 119ZM103 74L220 124V132L103 81ZM280 92L327 115V149L319 145V118L280 100Z"/>
+ <path class="zone" d="M115 113L220 160L280 127L280 139L190 189L93 146L110 136L151 153L175 139L114 117Z"/>
+ <path class="zone" d="M103 74L164 43L280 92L220 124Z"/>
+</svg>
+<div role="group" aria-label="Kies een gezichtspunt"><button data-item>Gevel</button><button data-item>Terras</button><button data-item>Interieur</button></div>
+</div>
+</div>
+</header>
+<section id="studio">
+<h2>Binnen begint<br>in de <i>tuin.</i></h2>
+<p>Bij Luwte ontwerpen we huizen en interieurs. Hier begonnen we met de boom. Vanuit de woonkamer kijk je onder de overstek door naar de kruin. De keuken ligt aan het terras. Als je de tuindeuren opent, schuif je de stoelen zo naar buiten.</p>
+<div class="window">
+<img src="beeld/luwte/project-interior.jpg" alt="Uitzicht op de tuin vanuit de woonkamer" loading="lazy">
+<img class="outer" src="beeld/luwte/project-garden.jpg" alt="Glazen pui aan het terras" loading="lazy">
+<label for="split">Buiten</label><label for="split">Binnen</label>
+<input aria-label="Vergelijk binnen en buiten" type="range" min="0" max="100" value="44" id="split">
+</div>
+</section>
+<form method="dialog" data-demo id="contact">
+<div>
+<h2>Jouw <i>huis.</i></h2>
+<p>Meer licht aan tafel of een werkplek met zicht op het groen? Vertel wat je anders wilt aan de plek waar je woont.</p>
+</div>
+<div>
+<fieldset>
+<legend>Waar denk je aan?</legend>
+<label><input name="Project" type="checkbox" value="Nieuwbouw">Nieuwbouw</label>
+<label><input name="Project" type="checkbox" value="Verbouwing">Verbouwing</label>
+<label><input name="Project" type="checkbox" value="Interieur">Interieur</label>
+</fieldset>
+<label>Vertel over je plannen<textarea name="Mijn plannen" required maxlength="350" rows="3"></textarea></label>
+<button class="cta" type="submit">Bekijk je aanvraag</button>
+</div></form></main>
+<footer><span>Fictief bedrijf. Dit is een ontwerp van JimDesigns.</span><a href="/#project-luwte">Terug naar JimDesigns</a></footer>
+<dialog aria-labelledby="outcome" aria-describedby="overzicht"><h2 id="outcome" tabindex="-1" autofocus>Je woonplannen</h2><p id="overzicht" tabindex="0"></p><small>Dit is een voorbeeld. Je gegevens blijven in deze pagina en er is niets verstuurd.</small><form method="dialog"><button class="cta">Terug</button></form></dialog>
+</body></html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drie jassen voor een dag in de stad | Rue Studio</title>
+  <link rel="stylesheet" href="basis.css">
+  <style>
+    @font-face{font-family:"Bodoni Moda";src:url("bodoni-moda.ttf") format("truetype");font-weight:400 900;font-display:swap}
+    :root{--ink:#511529;--paper:#ffe6ee;--outer:#fbeded;--margin:min(5.5vw,33px)}
+    body{font-family:Helvetica,Arial,sans-serif}
+    header,h1,h2,.signature{font-family:"Bodoni Moda","Times New Roman",serif}
+    .mast{padding:min(4vw,24px) 0 min(3.2vw,19px);text-align:center;font-size:min(12.4vw,74px);line-height:1;letter-spacing:-.065em;font-weight:600}
+    .mast i{font-weight:400;font-size:95%}
+    .cover{margin-inline:var(--margin);position:relative;background:#423036}
+    .cover img{aspect-ratio:1/1.18;object-position:50% 24%}
+    .cover:after{content:"";position:absolute;inset:auto 0 0;height:55%;background:linear-gradient(transparent,rgba(24,7,12,.66))}
+    .cover h1{position:absolute;bottom:7%;left:0;right:0;text-align:center;color:#fff4f3;z-index:1;font-size:min(11.9vw,71px);letter-spacing:-.044em}
+    .intro{text-align:center;padding:clamp(20px,3.8vw,23px) 6% clamp(26px,5.5vw,33px)}
+    .intro p{max-width:33ch;margin:0 auto 20px;text-wrap:balance}
+    .action{border:1.4px solid currentColor;text-transform:uppercase;letter-spacing:.105em;font-size:13px;min-width:68%}
+    .action:hover{background:var(--ink);color:var(--paper)}
+    .spread{background:#fffafa;padding:var(--margin)}
+    h2{font-size:min(8.7vw,52px);padding:5% 0 7%;text-align:center;letter-spacing:-.05em}
+    .duo{display:grid;grid-template-columns:1fr 1fr;gap:min(2vw,12px)}
+    .duo img{aspect-ratio:2/3}
+    .closeup{display:grid;grid-template-columns:1fr 1fr;gap:min(2vw,12px);align-items:center;margin-bottom:var(--margin)}
+    .closeup img{aspect-ratio:1;object-fit:cover;transform:scale(2.6);object-position:58% 42%}
+    .closeup figcaption{padding:4% 5%}
+    .closeup div{overflow:hidden}
+    .closeup h3{margin:0 0 8px;font-size:min(5.5vw,32px);font-weight:500;line-height:1.1;letter-spacing:-.04em}
+    .closeup p{font-size:clamp(16px,3vw,18px)}
+    .duo p{margin:10px 0 18px;font-size:clamp(16px,3vw,18px)}
+    .duo h3{margin:18px 0 0;font-size:min(4.95vw,29px);font-weight:500;line-height:1.1;letter-spacing:-.045em}
+    .return{padding:16px 0 28px;text-align:center}
+    .foot{background:var(--paper);color:var(--ink)}
+    .signature{letter-spacing:-.06em;font-size:32px;margin-bottom:8px}
+  </style>
+<script defer src="../reader-keys.js"></script>
+<meta name="robots" content="noindex,follow">
+</head>
+<body>
+  <div hidden>Van ruit op ruit tot een zwarte jas met witte laarzen. Bekijk alle drie de looks.</div>
+  <main data-email-shell>
+    <header class="mast">RUE <i>Studio</i></header>
+    <section class="cover" id="jassen">
+      <img src="rue-1.jpg" width="552" alt="Een geruite jas met een ruittrui, bruine broek en witte sneakers bij de kiosk.">
+      <h1>De jassenedit</h1>
+    </section>
+    <div class="intro">
+      <p>Drie jassen, drie looks voor een dag in de stad.</p>
+      <a class="action" href="#looks">Bekijk de drie looks</a>
+    </div>
+    <section id="looks" class="spread">
+      <h2>Wat draag je erbij?</h2>
+      <figure class="closeup">
+        <div><img src="rue-1.jpg" width="552" alt="Detail van het ruitpatroon op de trui en de jas."></div>
+        <figcaption><h3>Ruit op ruit</h3><p>Laat het bruin van je trui terugkomen in je jas.</p></figcaption>
+      </figure>
+      <div class="duo">
+        <figure>
+          <img src="rue-0.jpg" width="270" alt="Camelkleurige trenchcoat los over de schouders bij een blauwe blouse en jeans.">
+          <figcaption><h3>Camel en denim</h3><p>Draag de trenchcoat los over een lichtblauwe blouse en jeans.</p></figcaption>
+        </figure>
+        <figure>
+          <img src="rue-2.jpg" width="270" alt="Lange glanzende zwarte jas met een korte rok, witte laarzen en een zonnebril.">
+          <figcaption><h3>Zwart en wit</h3><p>Kies hoge witte laarzen bij een lange zwarte jas en een korte rok.</p></figcaption>
+        </figure>
+      </div>
+      <div class="return"><a class="action" href="#jassen">Bekijk de drie looks</a></div>
+    </section>
+    <footer class="foot">
+      <div class="signature">RUE <i>Studio</i></div>
+      <small>Je ontvangt deze mail als abonnee van Rue Studio.</small>
+      <u>Voorkeuren wijzigen</u><u>Afmelden</u>
+    </footer>
+  </main>
+</body>
+</html>

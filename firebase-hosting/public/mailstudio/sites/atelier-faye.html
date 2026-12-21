@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Kies je boeket en schrijf een kaartje bij Atelier Faye. Fictief ontwerp van JimDesigns.">
+<meta name="robots" content="noindex,follow"><title>Atelier Faye | Bloemen | Ontwerp van JimDesigns</title>
+<link rel="stylesheet" href="basis.css"><link rel="stylesheet" href="atelier-faye.css">
+<script defer src="demo.js"></script><script defer src="atelier-faye.js"></script></head><body>
+<a class="skip" href="#boeket">Kies een boeket</a>
+<svg width="0" height="0" aria-hidden="true" class="defs"><defs>
+<symbol id="bow" viewBox="0 0 165 136">
+<path d="M75 58C49 54-1 35 13 14Q20 4 41 22C58 37 63 48 78 59C99 40 127 1 146 12C170 29 123 52 85 61C112 70 95 114 154 101C135 126 100 120 93 98C89 87 90 67 79 65C77 82 79 129 16 127C54 115 33 65 75 58Z"/>
+<path d="M76 58Q23 3 12 23M88 58Q141 2 151 25M80 66Q63 69 57 99T16 127M85 65Q97 66 103 85T151 102"/>
+<ellipse cx="80" cy="61" rx="8" ry="7"/>
+</symbol>
+<symbol id="flora" viewBox="0 0 100 100">
+<g id="petals"><ellipse cx="50" cy="27" rx="10" ry="24"/><ellipse cx="50" cy="73" rx="10" ry="24"/></g>
+<use href="#petals" transform="rotate(30 50 50)"/><use href="#petals" transform="rotate(60 50 50)"/><use href="#petals" transform="rotate(90 50 50)"/><use href="#petals" transform="rotate(120 50 50)"/><use href="#petals" transform="rotate(150 50 50)"/>
+</symbol>
+</defs></svg>
+<main id="start">
+<header>
+<img class="stage" src="beeld/atelier-faye/flower-stage-v3.jpg" alt="Dahlia’s, klaprozen en tulpen bijeengebonden in nachtblauw papier" fetchpriority="high">
+<nav aria-label="Bloemen">
+<a href="#start" aria-label="Atelier Faye"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#flora"/></svg></a>
+<a href="#atelier">Het atelier</a>
+<a href="#boeket">Boeketten</a>
+</nav>
+<div class="opening">
+<h1>Atelier<br><em>Faye</em><svg viewBox="0 0 165 136" class="bow" aria-hidden="true"><use href="#bow"/></svg></h1>
+<p>Met de hand gebonden bloemen.<span> <br>Voor een verjaardag of gewoon zomaar.</span></p>
+<a class="cta" href="#boeket">Stel je boeket samen</a></div>
+</header>
+<form method="dialog" id="boeket" data-demo data-select>
+<div class="flowers"><img data-frame src="beeld/atelier-faye/hero.jpg" alt="Oranje en lila in een blauwe vaas" loading="lazy"><img data-frame src="beeld/atelier-faye/bouquet-season.jpg" alt="Een veldboeket met abrikooskleurige rozen" loading="lazy"></div>
+<div class="editor"><h2>Voor wie <br>zijn ze?</h2>
+<p>Kies je kleuren en schrijf er een kaartje bij.</p>
+<div class="choices" role="group" aria-label="Kleuren van je boeket"><button type="button" data-item><i aria-hidden="true"></i>Oranje &amp; lila</button><button type="button" data-item><i aria-hidden="true"></i>Lila &amp; abrikoos</button></div>
+<input type="hidden" name="Boeket">
+<div class="letter">
+<label for="brief">Op je kaartje</label>
+<svg viewBox="0 0 165 136" aria-hidden="true" class="bow"><use href="#bow"/></svg>
+<textarea id="brief" name="Kaartje" placeholder="Lieve…" maxlength="160" rows="3"></textarea>
+<div class="colors" role="group" aria-label="Kleur van je kaartje">
+<label><input name="Papier" type="radio" value="Rozenroze" aria-label="Rozenroze" checked></label>
+<label><input name="Papier" type="radio" value="Botergeel" aria-label="Botergeel"></label>
+<label><input name="Papier" type="radio" value="Hemelsblauw" aria-label="Hemelsblauw"></label>
+<span id="left">160 tekens over</span>
+</div></div>
+<button class="cta" type="submit">Bekijk mijn keuze</button></div>
+</form>
+<section id="atelier">
+<div class="work"><img src="beeld/atelier-faye/atelier.jpg" alt="In het atelier bindt de bloemist een nieuw boeket" loading="lazy"></div>
+<div class="story"><h2>Losjes<br>gebonden</h2><p>We beginnen met de bloem die er vandaag uitspringt. Daar komen losse stelen, een tak en soms een kleur bij die je zelf nooit zou kiezen.</p><a href="#boeket">Kies je bloemen</a></div>
+<div class="detail"><img src="../../assets/generated/flower-detail.jpg" alt="Een koraalrode dahlia" loading="lazy"></div>
+</section>
+</main>
+<footer><span>Fictieve bloemenwinkel van JimDesigns</span><a href="/#project-atelier-faye">Terug naar JimDesigns</a></footer>
+<dialog aria-labelledby="outcome" aria-describedby="overzicht">
+<div class="reveal"><img alt="" id="chosen" src="beeld/atelier-faye/hero.jpg"><div>
+<h2 id="outcome" tabindex="-1" autofocus>Jouw boeket</h2><p id="overzicht" tabindex="0"></p><small>Dit is een voorbeeld. Je kaartje en boeket blijven op deze pagina.</small><form method="dialog"><button class="cta">Verder kiezen</button></form></div></div>
+</dialog>
+</body></html>

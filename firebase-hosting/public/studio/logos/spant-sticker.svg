@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-3 -3 506 510">
+<defs>
+ <linearGradient id="glans" x1="0" x2=".95" y1=".1" y2=".6">
+ <stop stop-color="#fff" stop-opacity=".42"/><stop offset=".18" stop-color="#fff" stop-opacity=".03"/>
+ <stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".72" stop-color="#fff" stop-opacity=".18"/>
+ <stop offset=".77" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".08"/>
+ </linearGradient>
+ <linearGradient id="krul" x1=".2" y1=".32" x2="1" y2="1">
+ <stop stop-color="#acaca5"/><stop offset=".32" stop-color="#fafafa"/><stop offset=".64" stop-color="#fbfaf4"/><stop offset="1" stop-color="#84847e"/>
+ </linearGradient>
+</defs>
+<defs><path id="basis" d="M37 0H365L500 126V463Q500 500 463 500H37Q0 500 0 463V37Q0 0 37 0Z"/></defs>
+ <use xlink:href="#basis" y="3" fill="#a2aaa0"/>
+ <use xlink:href="#basis" fill="#fdfcf9"/>
+ <use xlink:href="#basis" transform="translate(11 11) scale(.956)" fill="#073d32"/>
+<svg x="95.5" y="92.87982832618025" width="309" height="326.2403433476395" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 466 492" fill="#d5efad">
+<title>SPANT</title>
+<g transform="translate(58.0 0) scale(1.75)">
+<path fill-rule="evenodd" d="M0 147V65C0 29.102 29.102 0 65 0H200V29H65C45.118 29 29 45.118 29 65V81.5H53C74.539 81.5 92 98.961 92 120.5V147H63V120.5C63 114.977 58.523 110.5 53 110.5H29V147Z"/>
+<g transform="rotate(180 100 96)">
+<path fill-rule="evenodd" d="M0 147V65C0 29.102 29.102 0 65 0H200V29H65C45.118 29 29 45.118 29 65V81.5H53C74.539 81.5 92 98.961 92 120.5V147H63V120.5C63 114.977 58.523 110.5 53 110.5H29V147Z"/>
+</g>
+</g>
+<g transform="translate(0 388) scale(1)">
+<g transform="translate(0 2) scale(1)">
+<path fill-rule="evenodd" d="M75 29H56C55 21 50 16 41 16H34C25 16 20 20 20 28C20 49 76 30 76 71C76 90 63 102 43 102H33C12 102 0 88 0 70H19C19 79 25 84 34 84H43C52 84 57 80 57 72C57 51 1 70 1 29C1 10 14 -2 34 -2H42C63 -2 74 12 75 29Z"/>
+</g>
+<g transform="translate(98 2) scale(1)">
+<path fill-rule="evenodd" d="M0 0H41C61 0 74 14 74 34C74 54 61 67 41 67H19V100H0ZM19 17V50H39C49 50 55 45 55 34C55 23 49 17 39 17Z"/>
+</g>
+<g transform="translate(172 2) scale(1)">
+<path fill-rule="evenodd" d="M0 100L20 21C24 5 31 -2 48 -2C65 -2 72 5 76 21L96 100H76L71 78H25L20 100ZM29 61H67L58 24Q56 15 48 15Q40 15 38 24Z"/>
+</g>
+<g transform="translate(283 2) scale(1)">
+<path fill-rule="evenodd" d="M0 100V0H21C29 0 34 4 38 14L64 78V0H83V100H62C54 100 49 96 45 86L19 22V100Z"/>
+</g>
+<g transform="translate(386 2) scale(1)">
+<path fill-rule="evenodd" d="M0 0H80V17H59C53 17 49.5 20 49.5 26V100H30.5V26C30.5 20 27 17 21 17H0Z"/>
+</g>
+</g>
+</svg>
+
+ <use xlink:href="#basis" fill="url(#glans)" opacity=".8"/>
+ <path d="M366 0 Q392 4 397 40 L396 102 Q394 123 423 118 L479 107 Q500 106 500 126 Z" fill="#010718" opacity=".24"/>
+ <path d="M365 0 Q391 3 388 33L386 75 Q384 104 414 103L465 101 Q495 101 500 126Z" fill="url(#krul)"/>
+</svg>

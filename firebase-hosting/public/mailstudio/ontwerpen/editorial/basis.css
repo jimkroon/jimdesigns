@@ -1,0 +1,15 @@
+@font-face{font-family:"Space Grotesk";src:url("space-grotesk.ttf") format("truetype");font-weight:300 700;font-display:swap}
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body,h1,h2,p,figure{margin:0}
+body{font-family:"Space Grotesk",Arial,sans-serif;line-height:1.35;letter-spacing:-.02em;color:var(--ink);background:var(--outer,var(--paper));-webkit-text-size-adjust:100%}
+main{width:100%;margin:auto;max-width:600px;background:var(--paper);overflow:hidden}
+img{display:block;width:100%;object-fit:cover}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+h1,h2{font-weight:500;line-height:1;letter-spacing:-.055em}
+p{font-size:clamp(16px,3.8vw,20px);line-height:1.36;text-wrap:pretty}
+.action{display:inline-block;font-size:16px;line-height:20px;font-weight:600;letter-spacing:-.02em;padding:14px 28px;text-align:center}
+.foot{padding:24px min(6vw,36px) 16px}
+.foot small{display:block;font-size:13px;font-weight:400;line-height:1.44}
+.foot u{font-size:13px;line-height:44px;display:inline-block;margin-right:18px;text-decoration-thickness:1px;text-underline-offset:2px}

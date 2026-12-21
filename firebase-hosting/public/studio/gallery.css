@@ -1,0 +1,92 @@
+.inbox{container-type:inline-size;text-align:center;padding:clamp(38px,3.55vw,78px) 0 clamp(58px,5.9vw,108px)}
+.inbox h1{font-size:12.57cqw;letter-spacing:-.035em;text-align:center;line-height:.83;white-space:nowrap}
+.fan{display:flex;justify-content:center;align-items:start;isolation:isolate;height:32cqw;padding-top:1cqw;margin-top:.25cqw}
+.fan a{position:relative;display:block;width:19.8%;flex:none;aspect-ratio:1/1.48;border-radius:.64cqw;box-shadow:0 .7cqw 2cqw #02102f70;overflow:hidden;background:var(--paper);rotate:var(--tilt,0deg);translate:0 var(--y,0);outline-color:var(--ice)}
+.fan a+a{margin-left:-1.8%}
+.fan a:first-child{--tilt:-12deg;--y:3.2cqw}
+.fan a:nth-child(2){--tilt:-6deg;--y:.86cqw;z-index:1}
+.fan a:nth-child(3){z-index:2}
+.fan a:nth-child(4){--tilt:6deg;--y:.86cqw;z-index:1}
+.fan a:nth-child(5){--tilt:12deg;--y:3.2cqw}
+.fan a img{width:100%;height:100%;object-fit:cover;object-position:top}
+.fan a:focus-visible{z-index:3;transform:translateY(-3%)}
+.inbox p{margin:4.15cqw auto 1.05em;max-width:48ch;color:var(--paper);font-size:clamp(18px,1.52vw,28px);line-height:1.35;text-wrap:balance}
+.inbox .pill{background:var(--ice);color:var(--navy);outline-color:var(--ice)}
+#collectie{background:var(--paper);color:var(--navy);padding-block:var(--padding);scroll-margin-top:-18px}
+#collectie .spread{grid-template-columns:1fr 44%;align-items:center}
+#collectie .spread p{max-width:48ch;font-size:clamp(16px,1.28vw,22px)}
+.catalog-tools{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:center;padding-top:25px;border-top:1px solid #081d4338}
+.catalog-tools label{position:relative}
+.catalog-tools label span{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
+.catalog-tools select,.catalog-tools input{height:52px;padding-inline:16px;width:100%;border:1px solid #081d4366;border-radius:12px;background-color:transparent;color:inherit;font:580 clamp(16px,1.14vw,20px)/1.2 'DM Sans',sans-serif;letter-spacing:-.02em}
+.catalog-tools input::placeholder{color:#425575}
+.filters{display:flex;padding:3px;gap:2px;border-radius:50px;border:1px solid #081d4359}
+.filters button{padding-inline:1.2em;border-radius:50px;font-weight:720;font-size:clamp(15px,1.08vw,20px)}
+.filters button[aria-pressed=true],dialog .view[aria-pressed=true]{background:var(--navy);color:var(--paper);outline-color:var(--navy)}
+.count{font-size:max(15px,.8em);margin:1.65em 0 1.2em}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(32px,3.8vw,72px) 2vw}
+.card{display:block;width:100%;text-align:left;align-self:start;overflow-wrap:anywhere}
+.card .image{display:block;width:100%;aspect-ratio:1/1.45;overflow:hidden;border-radius:12px;background:var(--ice)}
+.card .image img{height:100%;object-fit:cover;object-position:top}
+.card .mail-title{display:block;line-height:1.12;font-size:clamp(19px,1.57vw,32px);letter-spacing:-.035em;font-weight:790;margin:.75em 0 .28em}
+.card .mail-detail{display:block;font-size:clamp(14px,1.06vw,19px);color:#39517a;line-height:1.35}
+.empty-result{grid-column:1/-1}
+.inbox-end{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:3em;padding-block:var(--padding)}
+.inbox-end p{color:var(--paper);max-width:38ch}
+dialog{width:min(780px,95vw);max-height:95dvh;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#6588ba var(--paper);font-size:16px}
+dialog>div.toolbar{position:sticky;top:0;z-index:2;background:var(--paper);gap:5px;font-size:15px;line-height:1.2}
+.toolbar strong{margin-right:auto;overflow-wrap:anywhere;font-size:17px}
+dialog button:not(.close){border-radius:50px;color:inherit;background:transparent;font-weight:720;padding:0 12px}
+#separate,.context a{text-decoration:underline;text-underline-offset:.2em}
+#separate{white-space:nowrap;margin-inline:8px 14px}
+.context{margin:16px auto 22px;max-width:600px;font-size:15px;padding-inline:14px}
+.context a{display:inline}
+.preview-nav{border-top:1px solid #081d4333;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 10px 8px;font-size:15px;text-align:center}
+.canvas{margin:auto;overflow:hidden;background:white}
+.canvas iframe{display:block;transform-origin:top left;border:0}
+@media(min-width:1500px){.catalog-tools{gap:22px}}
+@media(max-width:1110px){
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .catalog-tools{grid-template-columns:1fr 1fr}
+ .filters{grid-column:1/-1;justify-self:start}
+}
+@media(max-width:760px){
+ .inbox h1{font-size:21.65cqw;line-height:.82}
+ .inbox h1 span{display:block;font-size:19cqw;margin-left:0}
+ .fan{margin-top:5cqw;height:59cqw}
+ .fan a{width:36.4%;border-radius:1.6cqw}
+ .fan a:first-child,.fan a:last-child{display:none}
+ .fan a+a{margin-left:-9.2%}
+ .fan a:nth-child(2){margin-left:0;--tilt:-10deg;--y:4cqw}
+ .fan a:nth-child(4){--tilt:10deg;--y:4cqw}
+ .inbox p{margin-top:10cqw;max-width:36ch}
+ #collectie .spread,.inbox-end{display:grid;grid-template-columns:1fr;gap:18px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4vw}
+ .card .image{border-radius:8px}
+ .card .mail-title{font-size:clamp(17px,3.45vw,22px)}
+ .card .mail-detail{font-size:14px}
+ .inbox-end h2{font-size:11.35vw}
+ .catalog-tools{gap:10px;grid-template-columns:.94fr 1.06fr}
+ .filters{width:100%}
+ .filters button{flex:auto;font-size:14px;padding-inline:6px}
+ .catalog-tools select,.catalog-tools input{padding-inline:10px;height:46px}
+ #separate{margin-inline:0 4px;font-size:14px}
+ dialog>div.toolbar{flex-wrap:wrap;padding:6px 12px;gap:0}
+ .toolbar strong{width:calc(100% - 48px)}
+ .toolbar .close{order:1}
+ .toolbar button.view{order:2}
+ .toolbar #separate{order:3;margin-left:auto}
+ .preview-nav{gap:2px;font-size:14px;padding-inline:4px}
+ dialog button:not(.close){padding-inline:9px}
+}
+@media(max-width:540px){.catalog-tools{grid-template-columns:1fr}.filters button{font-size:clamp(13px,3.65vw,16px)}}
+@media(max-width:375px){.filters button{padding-inline:2px}dialog button:not(.close){padding-inline:7px}#separate{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){
+ .fan a{transition:transform .32s var(--out),box-shadow .3s ease}
+ .card img{transition:transform .4s var(--out)}
+ @media(hover:hover) and (pointer:fine){
+  .fan a:hover{z-index:3;transform:translateY(-4%) rotate(calc(-.45 * var(--tilt,0deg)));box-shadow:0 1.25cqw 3cqw #000d2b88}
+  .card:hover img{transform:scale(1.035)}
+  .card:hover .mail-title,dialog button:not(.close):hover{text-decoration:underline;text-underline-offset:.2em}
+ }
+}

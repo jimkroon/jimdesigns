@@ -1,0 +1,43 @@
+.mast .jd{font-size:clamp(22px,1.9vw,32px);letter-spacing:-.04em;font-weight:820;gap:.4em}
+.mast .jd img{width:1.75em;height:auto}
+.mast .short{display:none}
+.mast nav a,.mast .pill{white-space:nowrap}
+.mast .shell{grid-template-columns:1fr auto 1fr}
+footer.jd-footer{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:2.4em 0;max-width:1600px;margin:auto;width:min(90.8%,1600px);border-top:1px solid #c4e7ff55;background:#081d43;color:#c4e7ff}
+.jd-footer .jd{display:flex;align-items:center;gap:.4em;font-size:clamp(22px,1.9vw,32px);font-weight:820;letter-spacing:-.04em}
+.jd-footer .jd img{width:1.75em;height:auto;filter:brightness(0) invert(1)}
+.jd-footer nav{display:flex;justify-content:center;flex-wrap:wrap;gap:0 clamp(16px,1.9vw,36px);font:680 clamp(15px,1.16vw,20px)/1.3 "DM Sans",sans-serif}
+.jd-footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.jd-footer a:hover{text-decoration:underline;text-underline-offset:.2em;color:white}
+.jd-footer .up{white-space:nowrap;font-size:clamp(15px,1.16vw,20px);font-weight:680}
+@media(max-width:1210px){
+  .mast .shell{grid-template-columns:1fr auto auto;gap:0 2.5vw}
+  .mast .jd{font-size:20px}
+  .mast nav{font-size:15px;gap:1.6vw}
+  .mast .pill{font-size:15px}
+  footer.jd-footer{display:grid;grid-template-columns:1fr auto;gap:8px}
+  .jd-footer nav{grid-column:1/-1;grid-row:2;justify-content:flex-start;column-gap:24px}
+}
+@media(max-width:1020px){
+  .mast .short{display:inline}
+  .mast .long{display:none}
+}
+@media(max-width:740px){
+  .mast .shell{gap:0 12px}
+  .mast nav{gap:0}
+  .jd-footer nav{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
+  .jd-footer nav a{justify-content:flex-start}
+  footer.jd-footer{width:calc(100% - 44px)}
+}
+@media(max-width:410px){
+  .mast .jd{font-size:18px;gap:.28em}
+  .mast .shell{gap:0 9px;padding-inline:13px}
+  .mast .pill{padding:.75em .85em;font-size:14px}
+}
+@media(max-width:355px){
+  .mast .jd,.nav .brand{font-size:16px}
+  .mast .shell{gap:0 6px}
+  .mast .toggle{gap:.15em}
+  .mast .pill{padding:.7em}
+  .jd-footer .jd{font-size:18px}
+}
