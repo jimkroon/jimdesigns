@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://jimdesigns.nl/</loc></url>
-  <url><loc>https://jimdesigns.nl/portfolio.html</loc></url>
-  <url><loc>https://jimdesigns.nl/website-laten-maken.html</loc></url>
-  <url><loc>https://jimdesigns.nl/webshop-laten-maken.html</loc></url>
-  <url><loc>https://jimdesigns.nl/emailmarketing</loc></url>
-  <url><loc>https://jimdesigns.nl/templates.html</loc></url>
-  <url><loc>https://jimdesigns.nl/logodesign</loc></url>
-  <url><loc>https://jimdesigns.nl/grafisch-ontwerp.html</loc></url>
+  <url><loc>https://jimdesigns.nl/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://jimdesigns.nl/portfolio.html</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://jimdesigns.nl/website-laten-maken.html</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://jimdesigns.nl/webshop-laten-maken.html</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://jimdesigns.nl/emailmarketing</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://jimdesigns.nl/templates.html</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://jimdesigns.nl/logodesign</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://jimdesigns.nl/grafisch-ontwerp.html</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://jimdesigns.nl/prijzen</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://jimdesigns.nl/over-jim</loc><lastmod>2026-12-22</lastmod></url>
 </urlset>

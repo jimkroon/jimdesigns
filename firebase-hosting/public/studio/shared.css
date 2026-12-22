@@ -41,3 +41,29 @@ footer.jd-footer{display:flex;align-items:center;justify-content:space-between;g
   .mast .pill{padding:.7em}
   .jd-footer .jd{font-size:18px}
 }
+
+/* Ruimte voor de directe prijslink en voor het menu zonder JavaScript. */
+@media(min-width:1211px){ .mast nav{gap:min(2vw,40px)} }
+@media(min-width:901px) and (max-width:1070px){
+  .mast .shell{column-gap:1.55vw;padding-left:17px}
+  .mast nav{gap:1.25vw;font-size:14px}
+  .mast .short{display:inline}
+  .mast .long{display:none}
+}
+@media(max-width:900px){
+  .mast:has(.toggle[hidden]){position:relative}
+  .mast nav{flex-wrap:wrap}
+}
+.copy-link,.rate-body p a{display:inline;min-height:0;text-decoration:underline;text-underline-offset:.18em}
+.rate-link{margin-top:1.5em}
+.about .jim-link{margin-left:1em}
+@media(max-width:420px){.about .jim-link{display:flex;width:fit-content;margin:.65em 0 0}}
+@media(min-width:741px){
+  #website-pakketten a{grid-template-columns:1fr minmax(0,40%);row-gap:0}
+  #website-pakketten b{grid-area:1/2/3/3;text-wrap:balance}
+  #website-pakketten p{grid-area:2/1}
+}
+@media(max-width:740px){#website-pakketten a p{margin:0}}
+@media(max-width:740px) and (max-height:420px){
+  .mast nav:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:calc(100dvh - 76px);overflow-y:auto}
+}

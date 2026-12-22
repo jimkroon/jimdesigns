@@ -126,6 +126,26 @@
         "source": "/bedankt/",
         "destination": "/bedankt",
         "type": 301
+      },
+      {
+        "source": "/prijzen/",
+        "destination": "/prijzen",
+        "type": 301
+      },
+      {
+        "source": "/prijzen.html",
+        "destination": "/prijzen",
+        "type": 301
+      },
+      {
+        "source": "/over-jim/",
+        "destination": "/over-jim",
+        "type": 301
+      },
+      {
+        "source": "/over-jim.html",
+        "destination": "/over-jim",
+        "type": 301
       }
     ],
     "headers": [
@@ -264,6 +284,24 @@
             "value": "noindex, follow"
           }
         ]
+      },
+      {
+        "source": "/prijzen",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/over-jim",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
       }
     ],
     "rewrites": [
@@ -286,6 +324,14 @@
       {
         "source": "/login",
         "destination": "/notas/index.html"
+      },
+      {
+        "source": "/prijzen",
+        "destination": "/prijzen.html"
+      },
+      {
+        "source": "/over-jim",
+        "destination": "/over-jim.html"
       }
     ]
   }

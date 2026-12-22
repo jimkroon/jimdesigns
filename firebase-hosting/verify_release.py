@@ -3,6 +3,7 @@ import json
 import hashlib
 import re
 import xml.etree.ElementTree as ET
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
@@ -98,29 +99,90 @@ pages = {file: Scan(file) for file in files}
 home = pages[root / 'index.html']
 service = pages[root / 'emailmarketing.html']
 logo_page = pages[root / 'logodesign.html']
-for page, url in ((home, origin + '/'), (service, origin + route), (logo_page, origin + '/logodesign')):
+# Every indexable route is listed once. Test the HTML Google can read without JS.
+public_routes = {
+    '/': 'index', '/prijzen': 'prijzen', '/over-jim': 'over-jim',
+    '/website-laten-maken.html': 'website-laten-maken',
+    '/webshop-laten-maken.html': 'webshop-laten-maken',
+    '/logodesign': 'logodesign', '/grafisch-ontwerp.html': 'grafisch-ontwerp',
+    route: 'emailmarketing', '/portfolio.html': 'portfolio', '/templates.html': 'templates'
+}
+assert sorted(sitemap) == sorted(origin + path for path in public_routes)
+assert [n.text for n in ET.parse(root / 'sitemap_index.xml').iterfind('.//{*}loc')] == [origin + '/sitemap.xml']
+for path in ('/prijzen', '/over-jim'):
+    assert {'source': path, 'destination': path + '.html'} in hosting['rewrites']
+    for ending in ('/', '.html'):
+        assert {'source': path + ending, 'destination': path, 'type': 301} in hosting['redirects']
+
+flow_demos = list((root / 'template-studio/flow-kit').rglob('*.html'))
+assert flow_demos
+for path in flow_demos:
+    assert 'noindex' in Scan(path).meta.get('robots', '').lower(), path
+
+expected_prices = {
+    'website-laten-maken': [450, 600, 750], 'webshop-laten-maken': [1200],
+    'logodesign': [125], 'grafisch-ontwerp': [595, 125, 75, 295, 95, 150],
+    'emailmarketing': []
+}
+titles, descriptions, share_cards = set(), set(), set()
+services = {}
+org_id = origin + '/#organization'
+for path, name in public_routes.items():
+    page, url = pages[root / f'{name}.html'], origin + path
     assert page.canonicals == [url] and page.meta['og:url'] == url, url
-    assert 'noindex' not in page.meta['robots'].lower(), url
-    assert len(page.h1) == 1 and page.h1[0].strip(), (url, page.h1)
-    for key in ('og:image', 'twitter:image'):
-        assert page.meta[key].startswith(origin + '/'), (url, key)
-        page.refs.append(page.meta[key])
-    graph = {node['@type']: node for data in page.schema for node in json.loads(data).get('@graph', [])}
-    assert 'WebPage' in graph, f'Missing WebPage JSON-LD on {url}'
-    assert graph['WebPage']['url'] == url, url
-    if page in (service, logo_page):
-        assert graph['Service']['url'] == graph['BreadcrumbList']['itemListElement'][-1]['item'] == url
-        assert graph['WebPage']['mainEntity']['@id'] == graph['Service']['@id'] == url + '#service'
-share_pages = ['index', 'website-laten-maken', 'webshop-laten-maken', 'portfolio', 'templates',
-               'grafisch-ontwerp', 'emailmarketing', 'logodesign']
-share_cards = set()
-for name in share_pages:
-    page = pages[root / f'{name}.html']
+    assert not {'noindex', 'nosnippet'}.intersection(re.split(r'[, ]+', page.meta['robots'].lower())), url
+    assert len(page.h1) == 1 and page.h1[0].strip(), url
+    assert '/prijzen' in page.refs and '/over-jim' in page.refs, url
+    title, = re.findall(r'<title>(.*?)</title>', page.text)
+    title = unescape(title)
+    desc = page.meta['description']
+    assert title and title not in titles and title == page.meta['og:title'] == page.meta['twitter:title'], url
+    assert desc and desc not in descriptions and desc == page.meta['og:description'] == page.meta['twitter:description'], url
+    titles.add(title)
+    descriptions.add(desc)
     image = page.meta['og:image']
     assert image.startswith(origin + '/') and image == page.meta['twitter:image'], name
     assert image not in share_cards, f'Shared preview was reused on {name}'
     share_cards.add(image)
     page.refs.append(image)
+    graph = json.loads(''.join(page.schema))['@graph']
+    nodes = {node['@id']: node for node in graph}
+    assert len(nodes) == len(graph), url
+    org = nodes[org_id]
+    assert org['@type'] == 'Organization' and org['name'] == 'JimDesigns' and org['url'] == origin + '/'
+    assert org['email'] == 'info@jimdesigns.nl' and org['logo'] == origin + '/assets/jimdesigns-logo.svg'
+    assert nodes[origin + '/#website']['publisher']['@id'] == org_id
+    info = nodes[url + '#webpage']
+    assert info['url'] == url and info['name'] == title and info['description'] == desc, url
+    assert info['publisher']['@id'] == org_id and info['isPartOf']['@id'] == origin + '/#website', url
+    if path != '/':
+        assert nodes[info['breadcrumb']['@id']]['itemListElement'][-1]['item'] == url
+    if name in expected_prices:
+        assert info['mainEntity']['@id'] == url + '#service'
+        svc = nodes[url + '#service']
+        assert svc['@type'] == 'Service' and svc['provider']['@id'] == org_id and svc['url'] == url
+        amounts = [offer['priceSpecification'] for offer in svc.get('offers', [])]
+        assert [spec['minPrice'] for spec in amounts] == expected_prices[name], url
+        assert all(spec['priceCurrency'] == 'EUR' and 'price' not in spec for spec in amounts)
+        services[svc['@id']] = svc
+    if name == 'prijzen':
+        catalogue = nodes
+        assert nodes[info['mainEntity']['@id']]['@type'] == 'OfferCatalog'
+    # Inspect rendered copy separately from the LD+JSON numbers and head metadata.
+    body = ' '.join(re.sub('<[^>]+>', ' ', page.text.split('<main', 1)[1].split('</main>')[0]).split())
+    assert '€1.250' not in body, url
+    if name in ('emailmarketing', 'prijzen'):
+        for fact in ('19%', 'minimum van €250 per maand', '€1.000', '€250', '€2.000', '€380',
+                     'Starter', '€300 per maand', 'Growth', '€450', 'Scale', '€750', 'Premium', '€1.200 per maand'):
+            assert fact in body.replace('19 %', '19%'), (name, fact)
+    if name == 'prijzen':
+        for fact in ('Website met één pagina Vanaf €450', 'Website met meerdere pagina’s Vanaf €600',
+                     'Premium website op maat Vanaf €750', 'Shopify-webshop Vanaf €1.200',
+                     'Logo laten ontwerpen Vanaf €125', 'Poster of flyer Vanaf €125'):
+            assert fact in body, fact
+for key, svc in services.items():
+    assert catalogue[key] == svc, f'Price list differs from {key}'
+
 assert 'emailmarketing' in re.sub(r'[\s-]', '', service.h1[0].lower()), service.h1
 for page, anchors in (
     (home, 'main het-werk inbox grafisch-werk diensten over vragen contact motion-navigation '
@@ -299,4 +361,4 @@ assert 'Eigen ontwerpconcepten' in pages[root / 'portfolio.html'].text
 assert '/firebase/contact.js' in (root / 'contact.js').read_text()
 for pattern in ('*.php', '*.sqlite*', '*.db'):
     assert not any(root.rglob(pattern)), pattern
-print(f'Validated routing, private login, SEO, previews, prices, seven concepts, {len(contact_pages)} contact forms, {len(demo_mails)} demo mails, Firebase runtime and {checks} local references.')
+print(f'Validated routing, private login, {len(public_routes)} SEO pages, {len(flow_demos)} noindex flow demos, previews, prices, seven concepts, {len(contact_pages)} contact forms, {len(demo_mails)} demo mails, Firebase runtime and {checks} local references.')

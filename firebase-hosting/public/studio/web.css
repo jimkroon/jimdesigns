@@ -162,3 +162,7 @@
   .plan .pill:hover,.plan.featured .pill:hover{background:var(--blue);border-color:var(--blue);color:white}
   .web-questions summary:hover,.package-cross a:hover{color:var(--blue)}
 }
+
+.web-intro h1{font-size:14.8cqw;letter-spacing:-.04em}
+.web-intro h1 span{display:block;font-size:.65em;margin: .06em 0 0;word-spacing:.07em;text-align:inherit}
+@media(max-width:990px){.web-intro h1{font-size:24cqw}}
