@@ -121,7 +121,7 @@ for path in flow_demos:
 
 expected_prices = {
     'website-laten-maken': [450, 600, 750], 'webshop-laten-maken': [1200],
-    'logodesign': [125], 'grafisch-ontwerp': [595, 125, 75, 295, 95, 150],
+    'logodesign': [125], 'grafisch-ontwerp': [595, 125, 75, 295, 45, 150],
     'emailmarketing': []
 }
 titles, descriptions, share_cards = set(), set(), set()
@@ -178,7 +178,8 @@ for path, name in public_routes.items():
     if name == 'prijzen':
         for fact in ('Website met één pagina Vanaf €450', 'Website met meerdere pagina’s Vanaf €600',
                      'Premium website op maat Vanaf €750', 'Shopify-webshop Vanaf €1.200',
-                     'Logo laten ontwerpen Vanaf €125', 'Poster of flyer Vanaf €125'):
+                     'Logo laten ontwerpen Vanaf €125', 'Poster of flyer Vanaf €125',
+                     'Visitekaartje Vanaf €45'):
             assert fact in body, fact
 for key, svc in services.items():
     assert catalogue[key] == svc, f'Price list differs from {key}'
@@ -261,7 +262,7 @@ assert {'ontwerp-prijzen', 'drukproef'}.issubset(graphics.ids)
 assert '/studio/drukwerk.js' in graphics.refs
 assert 'href="#contact" data-plan=' in graphics.text.split('<dialog class="print-dialog"', 1)[1]
 for slug, price, sides in [('plons', 125, 2), ('spant', 595, 2), ('sjees', 125, 1),
-                           ('soda', 75, 2), ('faye', 95, 2), ('pici', 150, 2)]:
+                           ('soda', 75, 2), ('faye', 45, 2), ('pici', 150, 2)]:
     piece = graphics.text.split(f'id="werk-{slug}"', 1)[1].split('</article>', 1)[0]
     assert piece.count('data-full=') == sides and f'data-open="{slug}"' in piece, slug
     assert f'vanaf €{price}<' in piece and 'href="#contact" data-plan=' in piece, slug
