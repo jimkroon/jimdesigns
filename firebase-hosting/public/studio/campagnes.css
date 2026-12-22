@@ -4,13 +4,18 @@
 .campaign-intro h2{font-size:min(6.6vw,114px)}
 .campaign-intro p{width:37%;max-width:39ch}
 .campaigns a{display:block;cursor:zoom-in}
-.campaign-prints,.campaign-ads,.campaign-boards,.campaign-social{--space:max(10px,1.16cqw);display:grid;gap:var(--space)}
+.campaign-scenes,.campaign-prints,.campaign-ads,.campaign-boards,.campaign-social{--space:max(10px,1.16cqw);display:grid;gap:var(--space)}
+.campaign-scenes{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:var(--space)}
+.campaign-scenes>div:first-child{grid-column:1/-1}
+.campaign-scenes a{overflow:hidden}
 .campaign-prints{grid-template-columns:repeat(3,1fr) repeat(2,1.004fr)}
 /* Two billboards plus the gutter match the height of the post and story. */
 .campaign-ads{grid-template-columns:47% 1fr;margin-top:var(--space)}
 .campaign-social{grid-template-columns:64fr 45fr}
 .print-dialog:has(.campaign-board){height:min(94dvh,clamp(425px,54vw,650px))}
 .print-dialog .proof-image[aria-pressed=true]:has(.campaign-board){min-width:max(175%,760px);align-self:safe center}
+.print-dialog:has(.campaign-scene){height:min(94dvh,clamp(420px,calc(64vw + 160px),930px))}
+.print-dialog .proof-image[aria-pressed=true]:has(.campaign-scene){min-width:max(142%,940px);align-self:safe center}
 @media(560px < width <= 960px){
   .campaign-prints{grid-template-columns:repeat(6,1fr)}
   .campaign-prints>div{grid-column:span 2}
@@ -20,6 +25,7 @@
   .campaign-ads{grid-template-columns:1fr}
 }
 @media(max-width:740px){
+  .campaign-scenes{grid-template-columns:1fr}
   .campaign-intro{display:block}
   .campaign-intro h2{font-size:11.5vw}
   .campaign-intro p{width:auto;margin-top:1.1em}
@@ -29,6 +35,9 @@
   .campaign-prints>div:first-child{grid-column:1/-1}
 }
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-  .campaigns a{transition:transform .28s var(--out)}
-  .campaigns a:hover{position:relative;transform:translateY(-2px) scale(1.02)}
+  :is(.campaign-prints,.campaign-ads) a{transition:transform .28s var(--out)}
+  :is(.campaign-prints,.campaign-ads) a:hover{position:relative;transform:translateY(-2px) scale(1.02)}
+  .campaign-scenes img{transition:transform .35s var(--out)}
+  .campaign-scenes a:hover img{transform:scale(1.02)}
 }
+.campaigns img[hidden]{display:none}
