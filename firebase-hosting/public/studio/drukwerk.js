@@ -76,6 +76,7 @@
         }
       }
       const index = Number(link.classList.contains('print-logo') && works.length > 1);
+      active = null;
       dialog.showModal();
       show(works[index], options.children[index]);
     });
@@ -90,9 +91,12 @@
         event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
   });
   dialog.addEventListener('close', () => {
+    // A previous close event can arrive after the next preview has opened.
+    if (dialog.open) return;
     active = null;
     canvas.replaceChildren();
-    if (previous) previous.focus({preventScroll: true});
+    if (previous && document.activeElement === document.body) previous.focus({preventScroll: true});
+    previous = null;
   });
   contact.addEventListener('click', () => {
     previous = null;
